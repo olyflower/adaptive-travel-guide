@@ -14,6 +14,8 @@ const Navbar = () => {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const { user, isAuthenticated, logout } = useAuth();
 
+	const displayName = user?.profile?.nickname?.trim() || user?.email;
+
 	const toggleMenu = () => {
 		setIsOpen(!isOpen);
 		if (menuOpen) setMenuOpen(false);
@@ -89,7 +91,7 @@ const Navbar = () => {
 										{t("nav.hello")}
 									</p>
 									<p className="font-medium text-(--color-text)">
-										{user.profile?.nickname}
+										{displayName}
 									</p>
 								</div>
 							)}
@@ -180,7 +182,7 @@ const Navbar = () => {
 								{t("nav.hello")}
 							</p>
 							<p className="font-medium text-(--color-text)">
-								{user.profile?.nickname}
+								{displayName}
 							</p>
 						</div>
 					)}
