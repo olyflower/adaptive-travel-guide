@@ -3,6 +3,10 @@
 		{
 			"source": "/backend/(.*)",
 			"destination": "https://adaptive-travel-guide.onrender.com/$1"
+		},
+		{
+			"source": "/(.*)",
+			"destination": "/"
 		}
 	]
 }
