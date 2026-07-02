@@ -46,7 +46,7 @@ def send_registration_email(request, user):
         )
 
 
-def send_password_reset_email(user, reset_url):
+def send_password_reset_email(request, user, reset_url):
     """
     Sends a password reset link to the user
     """
@@ -84,7 +84,7 @@ def send_password_reset_email(user, reset_url):
         )
 
 
-def send_confirm_change_password_email(user):
+def send_confirm_change_password_email(request, user):
     """
     Sends a notification confirming a successful password change
     """
