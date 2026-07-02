@@ -96,7 +96,7 @@ SIMPLE_JWT = {
 
 # CORS configuration to allow secure requests from the React frontend
 CORS_ALLOWED_ORIGINS = [
-    "https://https://adaptive-travel-guide.vercel.app",
+    "https://adaptive-travel-guide.vercel.app",
 ]
 
 CORS_ALLOWED_ORIGIN_REGEXES = [
@@ -104,7 +104,7 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://https://adaptive-travel-guide.vercel.app",
+    "https://adaptive-travel-guide.vercel.app",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
