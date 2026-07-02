@@ -105,6 +105,7 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 
 CSRF_TRUSTED_ORIGINS = [
     "https://adaptive-travel-guide.vercel.app",
+    "https://adaptive-travel-guide.onrender.com",
 ]
 
 CORS_ALLOW_CREDENTIALS = True
