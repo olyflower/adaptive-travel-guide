@@ -104,7 +104,7 @@ class UserProfile(models.Model):
             from ai.services import generate_embedding
 
             try:
-                new_vector = generate_embedding(full_context)
+                new_vector = generate_embedding(full_context, is_query=True)
 
                 UserProfile.objects.filter(pk=self.pk).update(
                     interests_embedding=new_vector
