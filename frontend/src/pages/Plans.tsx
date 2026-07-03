@@ -10,8 +10,10 @@ const Plans = () => {
 
 	if (loading) {
 		return (
-			<div className="pt-32 text-center text-(--color-text)">
-				{t("plans.loading")}
+			<div className="max-w-3xl mx-auto p-6 pt-32 min-h-screen">
+				<div className="rounded-2xl border border-(--color-primary)/10 bg-(--color-primary)/5 p-6 text-center text-(--color-text)">
+					<p className="text-lg font-medium">{t("plans.loading")}</p>
+				</div>
 			</div>
 		);
 	}

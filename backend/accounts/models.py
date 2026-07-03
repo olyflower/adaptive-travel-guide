@@ -71,7 +71,7 @@ class UserProfile(models.Model):
         verbose_name=_("Updated at"),
     )
 
-    interests_embedding = VectorField(dimensions=384, null=True, blank=True)
+    interests_embedding = VectorField(dimensions=256, null=True, blank=True)
 
     def generate_interests_vector(self):
         user_prefs = self.user.preferences.select_related(
@@ -104,7 +104,7 @@ class UserProfile(models.Model):
             from ai.services import generate_embedding
 
             try:
-                new_vector = generate_embedding(full_context, is_query=True)
+                new_vector = generate_embedding(full_context)
 
                 UserProfile.objects.filter(pk=self.pk).update(
                     interests_embedding=new_vector
