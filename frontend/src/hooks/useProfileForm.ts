@@ -38,7 +38,7 @@ export const useProfileForm = () => {
 				nickname: Yup.string()
 					.required(t("errors.required"))
 					.min(2, t("errors.too_short")),
-				avatar: Yup.string().required(),
+				avatar: Yup.string().required(t("errors.required")),
 				age: Yup.number()
 					.transform((value, originalValue) =>
 						originalValue === "" ? undefined : value,
@@ -99,7 +99,12 @@ export const useProfileForm = () => {
 				const data = await getProfile();
 
 				reset({
-					...data,
+					nickname: data.nickname ?? "",
+					avatar: data.avatar || "default_avatar.png",
+					age: data.age,
+					country: data.country ?? "",
+					gender: data.gender || "M",
+					preferences_text: data.preferences_text ?? "",
 					selectedOptions: data.selectedOptions ?? [],
 				});
 			} catch {

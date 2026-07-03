@@ -55,7 +55,10 @@ const Profile = () => {
 
 							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 								<div className="flex flex-col text-(--color-text)">
-									<label>{t("profile.nickname")}</label>
+									<label>
+										{t("profile.nickname")}{" "}
+										<span className="text-red-500">*</span>
+									</label>
 									<input
 										{...register("nickname")}
 										className="w-full px-4 py-2 rounded-xl bg-(--color-bg-main)
@@ -95,7 +98,10 @@ const Profile = () => {
 								</div>
 
 								<div className="flex flex-col text-(--color-text)">
-									<label>{t("profile.age")}</label>
+									<label>
+										{t("profile.age")}{" "}
+										<span className="text-red-500">*</span>
+									</label>
 									<input
 										type="number"
 										{...register("age", {
@@ -113,25 +119,36 @@ const Profile = () => {
 								</div>
 
 								<div className="flex flex-col text-(--color-text)">
-									<label>{t("profile.country")}</label>
+									<label>
+										{t("profile.country")}{" "}
+										<span className="text-red-500">*</span>
+									</label>
 									<CountryCombobox
 										value={watch("country")}
 										onChange={(val) =>
 											setValue("country", val, {
 												shouldValidate: true,
 												shouldDirty: true,
+												shouldTouch: true,
 											})
 										}
 										options={countryOptions}
 										placeholder={t(
 											"profile.select_country",
 										)}
+										error={!!errors.country}
 									/>
+									{errors.country && (
+										<p className="text-red-500 text-sm mt-1">
+											{errors.country.message}
+										</p>
+									)}
 								</div>
 
 								<div className="flex flex-col mt-8 text-(--color-text)">
 									<label className="text-sm font-medium mb-2 px-1">
-										{t("profile.preferences_text_label")}
+										{t("profile.preferences_text_label")}{" "}
+										<span className="text-red-500">*</span>
 									</label>
 									<textarea
 										{...register("preferences_text")}
