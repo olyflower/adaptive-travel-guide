@@ -49,7 +49,7 @@ class Location(models.Model):
 
     description = models.TextField(verbose_name=_("Description"))
 
-    embedding = VectorField(dimensions=256, null=True, blank=True)
+    embedding = VectorField(dimensions=384, null=True, blank=True)
 
     def save(self, *args, **kwargs):
         current_description = (

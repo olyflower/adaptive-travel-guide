@@ -2,7 +2,6 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from pgvector.django import VectorField
-from ai.services import generate_embedding
 
 
 class CustomUser(AbstractUser):
@@ -72,7 +71,7 @@ class UserProfile(models.Model):
         verbose_name=_("Updated at"),
     )
 
-    interests_embedding = VectorField(dimensions=256, null=True, blank=True)
+    interests_embedding = VectorField(dimensions=384, null=True, blank=True)
 
     def generate_interests_vector(self):
         user_prefs = self.user.preferences.select_related(
@@ -102,7 +101,7 @@ class UserProfile(models.Model):
         full_context = " ".join(filter(None, [tags_text, user_wishes]))
 
         if full_context:
-            # from ai.services import generate_embedding
+            from ai.services import generate_embedding
 
             try:
                 new_vector = generate_embedding(full_context)

@@ -140,6 +140,4 @@ GitHub.sublime-settings
 !.vscode/extensions.json 
 .history
 
-locations.json
-full_data.json
-backup_model2vec.json
+db_backup.json
