@@ -28,6 +28,9 @@ OPENWEATHER_BASE_URL = os.getenv("OPENWEATHER_BASE_URL")
 CURRENCY_API_BASE_URL = os.getenv("CURRENCY_API_BASE_URL")
 WIKIPEDIA_BASE_URL = os.getenv("WIKIPEDIA_BASE_URL")
 
+# Feature flag: disable ML embedding generation on memory-constrained hosts
+EMBEDDINGS_ENABLED = os.getenv("EMBEDDINGS_ENABLED", "True") == "True"
+
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 

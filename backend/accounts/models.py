@@ -2,6 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from pgvector.django import VectorField
+from django.conf import settings
 
 
 class CustomUser(AbstractUser):
@@ -74,6 +75,9 @@ class UserProfile(models.Model):
     interests_embedding = VectorField(dimensions=384, null=True, blank=True)
 
     def generate_interests_vector(self):
+        if not settings.EMBEDDINGS_ENABLED:
+            return False
+        
         user_prefs = self.user.preferences.select_related(
             "preference_option", "preference_option__category"
         )
