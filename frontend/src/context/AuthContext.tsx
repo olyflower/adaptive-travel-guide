@@ -1,10 +1,5 @@
-import {
-	createContext,
-	useContext,
-	useState,
-	useEffect,
-	ReactNode,
-} from "react";
+import { useEffect, useState, ReactNode } from "react";
+import { AuthContext, User } from "../hooks/useAuth";
 import {
 	loginRequest,
 	logoutRequest,
@@ -12,48 +7,13 @@ import {
 	googleLoginRequest,
 } from "../services/AuthService";
 
-
-/**
- * User profile data returned from backend
- */
-interface UserProfile {
-	nickname?: string;
-	preferences_text?: string;
-	profile_complete: boolean;
-}
-
-/**
- * User profile data returned from backend
- */
-interface User {
-	id: number;
-	email: string;
-	username: string;
-	profile: UserProfile | null;
-}
-
-/**
- * Authentication context type containing state and actions
- */
-interface AuthContextType {
-	isAuthenticated: boolean;
-	user: User | null;
-	login: (email: string, password?: string) => Promise<void>;
-	logout: () => Promise<void>;
-	checkAuthStatus: () => Promise<void>;
-}
-
-/**
- * React context for authentication state
- */
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
 /**
  * Provides authentication state and actions to children components
  */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	const [isAuthenticated, setIsAuthenticated] = useState(false);
 	const [user, setUser] = useState<User | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
 
 	/**
 	 * Checks current user authentication status from backend
@@ -70,23 +30,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	};
 
 	useEffect(() => {
-		checkAuthStatus();
+		checkAuthStatus().finally(() => setIsLoading(false));
 	}, []);
 
 	/**
 	 * Logs in user either via email/password or Google OAuth
 	 */
 	const handleLogin = async (emailOrToken: string, password?: string) => {
-		try {
-			if (password) {
-				await loginRequest(emailOrToken, password);
-			} else {
-				await googleLoginRequest(emailOrToken);
-			}
-			await checkAuthStatus();
-		} catch (error) {
-			throw error;
+		if (password) {
+			await loginRequest(emailOrToken, password);
+		} else {
+			await googleLoginRequest(emailOrToken);
 		}
+		await checkAuthStatus();
 	};
 
 	/**
@@ -102,6 +58,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 		<AuthContext.Provider
 			value={{
 				isAuthenticated,
+				isLoading,
 				user,
 				login: handleLogin,
 				logout: handleLogout,
@@ -111,15 +68,4 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 			{children}
 		</AuthContext.Provider>
 	);
-};
-
-/**
- * Hook to access authentication context
- */
-export const useAuth = () => {
-	const context = useContext(AuthContext);
-	if (!context) {
-		throw new Error();
-	}
-	return context;
 };

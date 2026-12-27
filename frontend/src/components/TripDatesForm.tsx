@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { FaCalendarAlt } from "react-icons/fa";
+import FormField from "./FormField";
 
 type TripDatesFormProps = {
 	initialStartDate: string | null;
@@ -56,78 +56,40 @@ const TripDatesForm = ({
 
 	return (
 		<form
+			noValidate
 			onSubmit={handleSubmit(onSubmit)}
-			className="flex flex-col gap-4 mt-6 p-5 rounded-2xl bg-(--color-primary)/5 border 
-			border-(--color-primary)/10 max-w-md"
+			className="max-w-140 p-5 md:p-7 rounded-3xl bg-(--color-bg-nav-footer) scheme-light dark:scheme-dark"
 		>
-			<div className="flex flex-col gap-1">
-				<label
-					htmlFor="start_date"
-					className="text-sm font-semibold text-(--color-text) opacity-90 ml-1"
-				>
-					{t("plans.start_date")}
-				</label>
-
-				<div
-					className="flex items-center gap-3 p-3 rounded-xl bg-(--color-bg-nav-footer) 
-				border border-(--color-primary)/20 shadow-inner focus-within:border-(--color-primary) transition-colors"
-				>
-					<FaCalendarAlt className="text-(--color-primary) opacity-70" />
-					<input
-						id="start_date"
-						type="date"
-						{...register("start_date")}
-						className="bg-transparent text-(--color-text) outline-none w-full cursor-pointer 
-						scheme-dark dark:scheme-dark light:[color-scheme:light]"
-					/>
-				</div>
+			<div className="grid sm:grid-cols-2 gap-5">
+				<FormField
+					id="start_date"
+					type="date"
+					label={t("plans.start_date")}
+					{...register("start_date")}
+				/>
+				<FormField
+					id="end_date"
+					type="date"
+					label={t("plans.end_date")}
+					error={errors.end_date?.message}
+					{...register("end_date")}
+				/>
 			</div>
 
-			<div className="flex flex-col gap-1">
-				<label
-					htmlFor="end_date"
-					className="text-sm font-semibold text-(--color-text) opacity-90 ml-1"
-				>
-					{t("plans.end_date")}
-				</label>
-
-				<div
-					className="flex items-center gap-3 p-3 rounded-xl bg-(--color-bg-nav-footer) 
-				border border-(--color-primary)/20 shadow-inner focus-within:border-(--color-primary) transition-colors"
-				>
-					<FaCalendarAlt className="text-(--color-primary) opacity-70" />
-					<input
-						id="end_date"
-						type="date"
-						{...register("end_date")}
-						className="bg-transparent text-(--color-text) outline-none w-full cursor-pointer 
-						scheme-dark dark:scheme-dark light:[color-scheme:light]"
-					/>
-				</div>
-			</div>
-
-			{errors.end_date && (
-				<p className="text-sm text-(--color-red) font-medium px-2">
-					{errors.end_date.message}
-				</p>
-			)}
-
-			<div className="flex gap-3 mt-2">
+			<div className="mt-6 flex flex-wrap gap-3">
 				<button
 					type="submit"
 					disabled={isSaving}
-					className="flex-1 px-4 py-2 rounded-xl bg-(--color-primary) text-white font-bold 
-					hover:opacity-90 transition disabled:opacity-50"
+					className="min-h-12 px-6 rounded-full font-bold bg-(--color-primary) text-(--color-bg-main) 
+					hover:bg-(--color-primary-hover) transition-colors cursor-pointer disabled:opacity-60"
 				>
 					{isSaving ? t("plans.saving") : t("plans.save_dates")}
 				</button>
-
 				<button
 					type="button"
 					onClick={onCancel}
 					disabled={isSaving}
-					className="flex-1 px-4 py-2 rounded-xl border border-(--color-primary)/30 text-(--color-text) 
-					opacity-70 hover:opacity-100 transition"
+					className="min-h-12 px-6 rounded-full font-bold hover:bg-(--color-primary)/10 transition-colors cursor-pointer"
 				>
 					{t("plans.cancel")}
 				</button>

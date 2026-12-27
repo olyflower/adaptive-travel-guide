@@ -3,9 +3,10 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import * as Yup from "yup";
 import { useCountryOptions } from "../hooks/useCountries";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { registerCountryLocale } from "../utils/countryLocale";
 import { clearRecommendationCache } from "../services/RecommendationService";
 import { getProfile, saveProfile } from "../services/ProfileService";
@@ -29,6 +30,8 @@ export const useProfileForm = () => {
 	const navigate = useNavigate();
 	const { checkAuthStatus } = useAuth();
 	const [isReady, setIsReady] = useState(false);
+	const [isLoading, setIsLoading] = useState(true);
+	const [submitError, setSubmitError] = useState<string | null>(null);
 
 	const countryOptions = useCountryOptions(isReady);
 
@@ -107,6 +110,7 @@ export const useProfileForm = () => {
 					preferences_text: data.preferences_text ?? "",
 					selectedOptions: data.selectedOptions ?? [],
 				});
+				setIsLoading(false);
 			} catch {
 				navigate("/");
 			}
@@ -116,14 +120,19 @@ export const useProfileForm = () => {
 	}, [navigate, reset]);
 
 	const onSubmit: SubmitHandler<ProfileFormValues> = async (values) => {
+		setSubmitError(null);
 		try {
 			await saveProfile(values);
 
 			await checkAuthStatus();
 
 			clearRecommendationCache();
+			toast.success(t("profile.saved"));
+			window.scrollTo(0, 0);
 			navigate("/");
-		} catch {}
+		} catch {
+			setSubmitError("errors.general");
+		}
 	};
 
 	return {
@@ -132,5 +141,7 @@ export const useProfileForm = () => {
 		selectedAvatar,
 		onSubmit,
 		isSubmitting,
+		isLoading,
+		submitError,
 	};
 };

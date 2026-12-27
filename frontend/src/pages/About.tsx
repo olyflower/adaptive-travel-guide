@@ -17,7 +17,6 @@ import {
 } from "react-icons/si";
 import { TbBrain, TbVectorBezier } from "react-icons/tb";
 import ScreenHome from "../assets/Screen_home.webp";
-import ScreenMap from "../assets/Screen_map.webp";
 import ScreenPlan from "../assets/Screen_plan.webp";
 import ScreenRec from "../assets/Screen_rec.webp";
 
@@ -51,7 +50,7 @@ const techGroups = [
 		items: [
 			{ icon: FaMapLocationDot, name: "Leaflet" },
 			{ icon: SiOpenstreetmap, name: "OpenStreetMap" },
-			{ icon: MdRoute, name: "OpenRouteService" },
+			{ icon: MdRoute, name: "OSRM" },
 		],
 	},
 	{
@@ -98,12 +97,14 @@ const About = () => {
 
 			{/* Recommendations */}
 			<section className="bg-(--color-bg-nav-footer)">
-				<div className={containerClass}>
-					<div className="grid lg:grid-cols-[5fr_7fr] gap-5 lg:gap-16 mb-10 md:mb-14">
+				<div
+					className={`${containerClass} grid lg:grid-cols-[7fr_5fr] items-center gap-10 lg:gap-16`}
+				>
+					<div className="lg:order-last">
 						<h2 className={headingClass}>
 							{t("about.recommendations_title")}
 						</h2>
-						<p className="text-lg leading-relaxed">
+						<p className="mt-5 text-lg leading-relaxed">
 							{t("about.recommendations_text")}
 						</p>
 					</div>
@@ -117,28 +118,21 @@ const About = () => {
 			</section>
 
 			{/* Trip planning */}
-			<section className={containerClass}>
-				<div className="grid lg:grid-cols-[5fr_7fr] gap-5 lg:gap-16 mb-10 md:mb-14">
+			<section
+				className={`${containerClass} grid lg:grid-cols-[5fr_7fr] items-center gap-10 lg:gap-16`}
+			>
+				<div>
 					<h2 className={headingClass}>{t("about.routes_title")}</h2>
-					<p className="text-lg leading-relaxed">
+					<p className="mt-5 text-lg leading-relaxed">
 						{t("about.routes_text")}
 					</p>
 				</div>
-				{/* Column widths match the image proportions, so heights are equal */}
-				<div className="grid md:grid-cols-[1.72fr_1.49fr] items-start gap-5">
-					<img
-						src={ScreenPlan}
-						alt={t("plans.my_trips")}
-						loading="lazy"
-						className={screenClass}
-					/>
-					<img
-						src={ScreenMap}
-						alt={t("about.routes_title")}
-						loading="lazy"
-						className={screenClass}
-					/>
-				</div>
+				<img
+					src={ScreenPlan}
+					alt={t("about.routes_title")}
+					loading="lazy"
+					className={screenClass}
+				/>
 			</section>
 
 			{/* Technologies */}

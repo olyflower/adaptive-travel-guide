@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { GoogleLogin, CredentialResponse } from "@react-oauth/google";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
 
 interface GoogleLoginButtonProps {
@@ -22,7 +22,7 @@ const GoogleLoginButton = ({ onSuccess }: GoogleLoginButtonProps) => {
 			await login(idToken);
 			setErrorMessage(null);
 			onSuccess?.();
-		} catch (error) {
+		} catch {
 			setErrorMessage("errors.google_error_general");
 		}
 	};

@@ -120,6 +120,14 @@ class TripPlanViewSet(viewsets.ModelViewSet):
 
         trip = route_data["trips"][0]
 
+        # Waypoints keep the request order (the first one is the start point),
+        # waypoint_index is the position in the optimized route
+        visit_order = {
+            location["id"]: waypoint["waypoint_index"]
+            for location, waypoint in zip(locations, route_data["waypoints"][1:])
+        }
+        locations.sort(key=lambda location: visit_order[location["id"]])
+
         return Response(
             {
                 "trip_plan_id": trip_plan.id,

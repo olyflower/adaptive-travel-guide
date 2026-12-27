@@ -1,23 +1,17 @@
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import axios from "axios";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { confirmPasswordResetRequest } from "../services/AuthService";
 import { useTranslation } from "react-i18next";
 import * as Yup from "yup";
-import bgImage from "../assets/hero_main.webp";
+import AuthLayout from "../components/AuthLayout";
+import FormField from "../components/FormField";
 
 type ResetConfirmValues = {
 	newPassword: string;
 	confirmPassword: string;
-};
-
-type FieldProps = {
-	id: keyof ResetConfirmValues;
-	label: string;
-	type?: string;
-	placeholder?: string;
-	autoComplete?: string;
 };
 
 /**
@@ -61,7 +55,7 @@ const PasswordResetConfirm = () => {
 		register,
 		handleSubmit,
 		trigger,
-		formState: { errors, isSubmitted },
+		formState: { errors, isSubmitted, isSubmitting },
 	} = useForm<ResetConfirmValues>({
 		resolver: yupResolver(validationSchema),
 		defaultValues: { newPassword: "", confirmPassword: "" },
@@ -72,11 +66,11 @@ const PasswordResetConfirm = () => {
 	}, [i18n.language, isSubmitted, trigger]);
 
 	/**
- * Handles password reset confirmation form submission
- * Sends new password with UID and token to API, shows success/error message,
- * and redirects to login page on success
- * @param values - form values (newPassword, confirmPassword)
- */
+	 * Handles password reset confirmation form submission
+	 * Sends new password with UID and token to API, shows success/error message,
+	 * and redirects to login page on success
+	 * @param values - form values (newPassword, confirmPassword)
+	 */
 	const onSubmit = async (values: ResetConfirmValues) => {
 		setMessage(null);
 		if (!uid || !token) {
@@ -90,9 +84,12 @@ const PasswordResetConfirm = () => {
 			setMessage("success.email_change");
 			setIsError(false);
 			setTimeout(() => navigate("/login"), 2000);
-		} catch (error: any) {
+		} catch (error) {
+			const response = axios.isAxiosError(error)
+				? error.response
+				: undefined;
 			const errorKey =
-				error.response?.status === 400
+				response?.status === 400
 					? "errors.invalid_link"
 					: "errors.general";
 			setMessage(errorKey);
@@ -100,88 +97,61 @@ const PasswordResetConfirm = () => {
 		}
 	};
 
-	/**
- * Renders a single password input field with label, error message, and styling
- */
-	const renderField = ({
-		id,
-		label,
-		type = "password",
-		placeholder = "",
-		autoComplete = "new-password",
-	}: FieldProps) => (
-		<div className="flex flex-col text-(--color-text)">
-			<label className="block mb-1 font-medium" htmlFor={id}>
-				{label}
-			</label>
-			<input
-				id={id}
-				type={type}
-				{...register(id)}
-				placeholder={placeholder}
-				autoComplete={autoComplete}
-				className="w-full px-4 py-2 border border-(--color-primary)/20 rounded-xl text-sm 
-                   bg-(--color-bg-main) text-(--color-text) 
-                   focus:outline-none focus:ring-2 focus:ring-(--color-primary) transition-all"
-			/>
-			{errors[id] && (
-				<p className="text-(--color-red) text-xs mt-1 ml-1">
-					{errors[id]?.message}
-				</p>
-			)}
-		</div>
-	);
-
 	return (
-		<div
-			className="flex items-center justify-center min-h-screen p-4"
-			style={{
-				backgroundImage: `url(${bgImage})`,
-				backgroundSize: "cover",
-				backgroundPosition: "center",
-				backgroundAttachment: "fixed",
-			}}
-		>
-			<div
-				className="relative z-10 w-full max-w-md bg-(--color-bg-nav-footer) rounded-3xl shadow-2xl 
-			p-8 my-10 transition-colors duration-300"
+		<AuthLayout title={t("auth.reset_confirm")}>
+			<form
+				noValidate
+				onSubmit={handleSubmit(onSubmit)}
+				className="space-y-5"
 			>
-				<h2 className="text-2xl sm:text-3xl font-bold mb-6 text-center text-(--color-text)">
-					{t("auth.reset_confirm")}
-				</h2>
+				<FormField
+					id="newPassword"
+					label={t("auth.new_password")}
+					type="password"
+					placeholder={t("auth.placeholder")}
+					autoComplete="new-password"
+					error={errors.newPassword?.message}
+					{...register("newPassword")}
+				/>
 
-				<form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-					{renderField({
-						id: "newPassword",
-						label: t("auth.new_password"),
-						placeholder: t("auth.placeholder"),
-					})}
-					{renderField({
-						id: "confirmPassword",
-						label: t("auth.password_confirm"),
-						placeholder: t("auth.placeholder_new_confirm"),
-					})}
-
-					<div className="flex justify-center pt-4">
-						<button
-							type="submit"
-							className="btn-primary w-full sm:w-auto px-10 disabled:opacity-50 disabled:cursor-not-allowed"
-							disabled={!uid || !token}
-						>
-							{t("auth.reset_confirm_button")}
-						</button>
-					</div>
-				</form>
+				<FormField
+					id="confirmPassword"
+					label={t("auth.password_confirm")}
+					type="password"
+					placeholder={t("auth.placeholder_new_confirm")}
+					autoComplete="new-password"
+					error={errors.confirmPassword?.message}
+					{...register("confirmPassword")}
+				/>
 
 				{message && (
 					<p
-						className={`mt-4 text-center text-sm font-medium ${isError ? "text-(--color-red)" : "text-(--color-blue)"}`}
+						role={isError ? "alert" : "status"}
+						className={`font-medium ${isError ? "text-(--color-red)" : "text-(--color-blue)"}`}
 					>
 						{t(message)}
 					</p>
 				)}
-			</div>
-		</div>
+
+				<button
+					type="submit"
+					disabled={isSubmitting || !uid || !token}
+					className="mt-2 w-full h-13 rounded-full text-lg font-bold bg-(--color-primary) text-(--color-bg-main) hover:bg-(--color-primary-hover) 
+					transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+				>
+					{t("auth.reset_confirm_button")}
+				</button>
+			</form>
+
+			<p className="mt-8 text-center">
+				<Link
+					to="/login"
+					className="font-bold text-(--color-primary) underline underline-offset-4"
+				>
+					{t("auth.login")}
+				</Link>
+			</p>
+		</AuthLayout>
 	);
 };
 

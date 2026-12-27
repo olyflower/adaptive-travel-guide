@@ -1,13 +1,22 @@
 import { useEffect, useMemo } from "react";
-import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import {
+	MapContainer,
+	Marker,
+	Polyline,
+	Popup,
+	TileLayer,
+	useMap,
+} from "react-leaflet";
 import L from "leaflet";
 import { useTranslation } from "react-i18next";
-import { LocationData } from "../../types/location";
-import { getTranslatedName } from "../../utils/translate";
+import { LocationData } from "../types/location";
+import { getTranslatedName } from "../utils/translate";
 
-type RecommendationsMapProps = {
+type LocationsMapProps = {
 	locations: LocationData[];
 	activeId: number | null;
+	/** Route line as [lat, lon] points */
+	route?: [number, number][];
 };
 
 type MapPoint = {
@@ -43,10 +52,11 @@ const FitBounds = ({ bounds }: { bounds: L.LatLngBounds }) => {
 	return null;
 };
 
-const RecommendationsMap = ({
+const LocationsMap = ({
 	locations,
 	activeId,
-}: RecommendationsMapProps) => {
+	route = [],
+}: LocationsMapProps) => {
 	const { t, i18n } = useTranslation();
 
 	const points = useMemo<MapPoint[]>(
@@ -100,6 +110,12 @@ const RecommendationsMap = ({
 					attribution="&copy; OpenStreetMap contributors"
 					url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 				/>
+				{route.length > 0 && (
+					<Polyline
+						positions={route}
+						pathOptions={{ color: "#6b207e", weight: 5 }}
+					/>
+				)}
 				{points.map(({ location, number, position }) => {
 					const name = getTranslatedName(location, i18n, "name");
 					const address = getTranslatedName(
@@ -134,4 +150,4 @@ const RecommendationsMap = ({
 	);
 };
 
-export default RecommendationsMap;
+export default LocationsMap;

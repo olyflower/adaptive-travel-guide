@@ -1,84 +1,113 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FaMapMarkerAlt } from "react-icons/fa";
-import { getTranslatedName } from "../utils/translate";
+import { FaArrowRight, FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 import { usePlans } from "../hooks/usePlans";
+import { formatTripDates } from "../utils/dates";
+import { getTranslatedName } from "../utils/translate";
 
 const Plans = () => {
 	const { t, i18n } = useTranslation();
 	const { plans, loading, error } = usePlans();
 
-	if (loading) {
-		return (
-			<div className="max-w-3xl mx-auto p-6 pt-32 min-h-screen">
-				<div className="rounded-2xl border border-(--color-primary)/10 bg-(--color-primary)/5 p-6 text-center text-(--color-text)">
-					<p className="text-lg font-medium">{t("plans.loading")}</p>
-				</div>
-			</div>
-		);
-	}
-
 	return (
-		<div className="max-w-7xl mx-auto p-6 pt-32 min-h-screen">
-			<h1 className="text-4xl font-bold text-(--color-text) mb-8">
+		<section className="max-w-310 min-h-[70vh] mx-auto px-5 py-12 md:py-16 text-(--color-text)">
+			<h1 className="mb-8 md:mb-12 text-4xl md:text-[52px] leading-[1.1] font-extrabold tracking-tight">
 				{t("plans.my_trips")}
 			</h1>
 
-			{error && (
+			{loading && (
 				<div
-					className="bg-(--color-red)/10 border border-(--color-red)/20 text-(--color-red) 
-				p-6 rounded-2xl text-center"
+					role="status"
+					aria-label={t("plans.loading")}
+					className="grid md:grid-cols-2 gap-5 md:gap-6 animate-pulse motion-reduce:animate-none"
 				>
-					<p className="text-lg font-medium">{t(error)}</p>
-				</div>
-			)}
-
-			{!error && plans.length === 0 && (
-				<div className="rounded-2xl border border-dashed border-(--color-border) p-10 text-center bg-white/40">
-					<h2 className="text-2xl font-semibold mb-3 text-(--color-text)">
-						{t("plans.empty_title")}
-					</h2>
-					<p className="text-(--color-text) opacity-60 max-w-2xl mx-auto">
-						{t("plans.empty_text")}
-					</p>
-				</div>
-			)}
-
-			{!error && plans.length > 0 && (
-				<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-					{plans.map((plan) => (
-						<Link
-							key={plan.id}
-							to={`/plans/${plan.id}`}
-							className="bg-(--color-bg-nav-footer) border border-(--color-primary)/10 p-6 rounded-3xl 
-							hover:border-(--color-primary) transition-all shadow-lg"
-						>
-							<div className="flex items-center gap-2 text-(--color-primary)">
-								<FaMapMarkerAlt className="text-lg" />
-								<h2 className="text-2xl font-bold">
-									{getTranslatedName(plan.city, i18n, "name")}
-								</h2>
-							</div>
-
-							<p className="text-sm opacity-60 mt-2">
-								{plan.start_date && plan.end_date
-									? `${plan.start_date} — ${plan.end_date}`
-									: t("plans.dates_not_set")}
-							</p>
-
-							<div className="mt-4 text-sm font-medium text-(--color-text)">
-								{plan.recommendations.length}{" "}
-								{t("plans.locations")}
-							</div>
-
-							<div className="mt-6 text-sm text-(--color-primary) font-medium">
-								{t("plans.open_plan")}
-							</div>
-						</Link>
+					{[1, 2].map((item) => (
+						<div
+							key={item}
+							className="h-56 rounded-3xl bg-(--color-bg-nav-footer)"
+						/>
 					))}
 				</div>
 			)}
-		</div>
+
+			{!loading && error && (
+				<p
+					role="alert"
+					className="p-7 md:p-10 rounded-3xl bg-(--color-bg-nav-footer) text-xl font-semibold"
+				>
+					{t(error)}
+				</p>
+			)}
+
+			{!loading && !error && plans.length === 0 && (
+				<div className="p-7 md:p-10 rounded-3xl bg-(--color-bg-nav-footer)">
+					<h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+						{t("plans.empty_title")}
+					</h2>
+					<p className="mt-3 max-w-140 text-lg leading-relaxed">
+						{t("plans.empty_text")}
+					</p>
+					<Link
+						to="/"
+						onClick={() => window.scrollTo(0, 0)}
+						className="mt-6 min-h-12 px-6 inline-flex items-center rounded-full font-bold bg-(--color-primary) 
+						text-(--color-bg-main) hover:bg-(--color-primary-hover) transition-colors"
+					>
+						{t("plans.start_planning")}
+					</Link>
+				</div>
+			)}
+
+			{!loading && !error && plans.length > 0 && (
+				<ul className="grid md:grid-cols-2 gap-5 md:gap-6">
+					{plans.map((plan) => (
+						<li key={plan.id}>
+							<Link
+								to={`/plans/${plan.id}`}
+								className="group h-full p-6 md:p-8 flex flex-col rounded-3xl bg-(--color-bg-nav-footer) 
+								focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-(--color-primary)"
+							>
+								<h2 className="text-3xl md:text-4xl font-extrabold tracking-tight group-hover:text-(--color-primary) transition-colors">
+									{getTranslatedName(plan.city, i18n, "name")}
+								</h2>
+
+								<div className="mt-5 mb-8 space-y-2 text-lg lining-nums">
+									<p className="flex items-center gap-3">
+										<FaCalendarAlt
+											size={16}
+											className="shrink-0 text-(--color-primary)"
+										/>
+										{formatTripDates(
+											plan.start_date,
+											plan.end_date,
+											i18n.language,
+											t,
+										)}
+									</p>
+									<p className="flex items-center gap-3">
+										<FaMapMarkerAlt
+											size={16}
+											className="shrink-0 text-(--color-primary)"
+										/>
+										{t("plans.places_count", {
+											count: plan.recommendations.length,
+										})}
+									</p>
+								</div>
+
+								<span className="mt-auto inline-flex items-center gap-2.5 font-bold text-(--color-primary)">
+									{t("plans.open_plan")}
+									<FaArrowRight
+										size={14}
+										className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+									/>
+								</span>
+							</Link>
+						</li>
+					))}
+				</ul>
+			)}
+		</section>
 	);
 };
 

@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import LocationsMap from "../../components/LocationsMap";
 import { useRecommendations } from "../../hooks/useRecommendations";
 import { getTranslatedName } from "../../utils/translate";
 import RecommendationCard from "./RecommendationCard";
-import RecommendationsMap from "./RecommendationsMap";
 
 const columnsClass = "grid lg:grid-cols-[7fr_5fr] items-start gap-5 md:gap-6";
 
@@ -47,7 +47,7 @@ const RecommendationsPage = () => {
 	const hasRecommendations = !error && recommendations.length > 0;
 
 	return (
-		<section className="max-w-[1240px] min-h-[70vh] mx-auto px-5 pt-8 md:pt-12 pb-14 md:pb-22 text-(--color-text)">
+		<section className="max-w-310 min-h-[70vh] mx-auto px-5 pt-8 md:pt-12 pb-14 md:pb-22 text-(--color-text)">
 			<Link
 				to="/"
 				className="inline-flex items-center gap-2 min-h-11 font-semibold hover:text-(--color-primary) transition-colors"
@@ -83,7 +83,7 @@ const RecommendationsPage = () => {
 				<div className="p-7 md:p-10 rounded-3xl bg-(--color-bg-nav-footer)">
 					<p
 						role={error ? "alert" : "status"}
-						className="max-w-[640px] text-xl leading-relaxed font-semibold"
+						className="max-w-160 text-xl leading-relaxed font-semibold"
 					>
 						{t(error ?? "recommendations.empty")}
 					</p>
@@ -118,7 +118,7 @@ const RecommendationsPage = () => {
 
 					{/* The map stays visible while the list is scrolled */}
 					<aside className="lg:sticky lg:top-5 grid gap-4">
-						<RecommendationsMap
+						<LocationsMap
 							locations={recommendations}
 							activeId={activeId}
 						/>

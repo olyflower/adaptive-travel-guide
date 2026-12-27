@@ -1,18 +1,40 @@
 import { FormProvider } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import CountryCombobox from "./CountryCombobox";
-import bgImage from "../../assets/hero_main.webp";
-import PreferencesSection from "./PreferencesSection";
-import Loader from "../../components/Loader";
+import FormField from "../../components/FormField";
 import { usePreferences } from "../../hooks/usePreferences";
 import { useProfileForm } from "../../hooks/useProfileForm";
+import ChoiceGroup from "./ChoiceGroup";
+import PreferencesSection from "./PreferencesSection";
+
+const avatars = [
+	{ id: "avatar_1.png", img: "🏕️" },
+	{ id: "avatar_2.png", img: "🧗" },
+	{ id: "avatar_3.png", img: "🌍" },
+	{ id: "avatar_4.png", img: "🎒" },
+	{ id: "avatar_5.png", img: "📸" },
+];
+
+const sectionClass =
+	"py-10 md:py-14 grid lg:grid-cols-[4fr_8fr] gap-6 lg:gap-16 border-t border-(--color-primary)/20";
+const headingClass =
+	"text-2xl md:text-[32px] leading-tight font-extrabold tracking-tight text-balance";
+const getInputClass = (hasError: boolean) =>
+	`w-full px-4 rounded-xl border bg-(--color-bg-main) text-base text-(--color-text) 
+	placeholder:text-(--color-text)/60 focus:outline-none focus:ring-2 focus:ring-(--color-primary) 
+	transition-shadow ${hasError ? "border-(--color-red)" : "border-(--color-text)/50"}`;
 
 const Profile = () => {
-	const { categories } = usePreferences();
 	const { t } = useTranslation();
-
-	const { methods, countryOptions, selectedAvatar, onSubmit, isSubmitting } =
-		useProfileForm();
+	const { categories } = usePreferences();
+	const {
+		methods,
+		countryOptions,
+		selectedAvatar,
+		onSubmit,
+		isSubmitting,
+		isLoading,
+		submitError,
+	} = useProfileForm();
 
 	const {
 		register,
@@ -22,210 +44,208 @@ const Profile = () => {
 		formState: { errors },
 	} = methods;
 
-	const avatars = [
-		{ id: "avatar_1.png", img: "🏕️" },
-		{ id: "avatar_2.png", img: "🧗" },
-		{ id: "avatar_3.png", img: "🌍" },
-		{ id: "avatar_4.png", img: "🎒" },
-		{ id: "avatar_5.png", img: "📸" },
-	];
+	const { ref: countryRef, ...countryField } = register("country");
 
 	return (
-		<>
-			{isSubmitting && <Loader />}
+		<section className="max-w-310 min-h-[70vh] mx-auto px-5 py-12 md:py-16 text-(--color-text)">
+			<h1 className="mb-8 md:mb-12 text-4xl md:text-[52px] leading-[1.1] font-extrabold tracking-tight">
+				{t("nav.profile")}
+			</h1>
 
-			<FormProvider {...methods}>
+			{isLoading ? (
 				<div
-					className="flex items-center justify-center min-h-screen p-4"
-					style={{
-						backgroundImage: `url(${bgImage})`,
-						backgroundSize: "cover",
-						backgroundPosition: "center",
-						backgroundAttachment: "fixed",
-					}}
+					role="status"
+					aria-label={t("plans.loading")}
+					className="grid gap-6 animate-pulse motion-reduce:animate-none"
 				>
-					<form
-						onSubmit={handleSubmit(onSubmit)}
-						className="relative z-10 w-full max-w-3xl space-y-6"
-					>
-						<section className="bg-(--color-bg-nav-footer) rounded-3xl shadow-2xl p-8 border border-white/10 mt-10">
-							<h2 className="text-2xl font-bold mb-6 text-(--color-text)">
+					<div className="h-80 rounded-3xl bg-(--color-bg-nav-footer)" />
+					<div className="h-80 rounded-3xl bg-(--color-bg-nav-footer)" />
+				</div>
+			) : (
+				<FormProvider {...methods}>
+					<form noValidate onSubmit={handleSubmit(onSubmit)}>
+						{/* Personal info */}
+						<div className={sectionClass}>
+							<h2 className={headingClass}>
 								{t("profile.personal_title")}
 							</h2>
 
-							<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-								<div className="flex flex-col text-(--color-text)">
-									<label>
-										{t("profile.nickname")}{" "}
-										<span className="text-red-500">*</span>
-									</label>
-									<input
+							<div className="grid sm:grid-cols-2 gap-6">
+								<div className="sm:col-span-2">
+									<FormField
+										id="nickname"
+										label={t("profile.nickname")}
+										autoComplete="nickname"
+										error={errors.nickname?.message}
 										{...register("nickname")}
-										className="w-full px-4 py-2 rounded-xl bg-(--color-bg-main)
-										border border-(--color-primary)/20 focus:ring-2
-										focus:ring-(--color-primary) outline-none transition-all hover:border-white/40"
 									/>
-									{errors.nickname && (
-										<p className="text-red-500 text-sm">
-											{errors.nickname.message}
-										</p>
-									)}
 								</div>
 
-								<div className="flex flex-col text-(--color-text)">
-									<label>{t("profile.avatar")}</label>
-									<div className="flex flex-wrap gap-3">
-										{avatars.map((av) => (
-											<button
-												key={av.id}
-												type="button"
-												onClick={() =>
-													setValue("avatar", av.id, {
-														shouldDirty: true,
-														shouldValidate: true,
-													})
-												}
-												className={`w-12 h-12 rounded-full border ${
-													selectedAvatar === av.id
-														? "border-2 border-(--color-primary)"
-														: ""
-												}`}
-											>
-												{av.img}
-											</button>
-										))}
-									</div>
-								</div>
+								<FormField
+									id="age"
+									type="number"
+									inputMode="numeric"
+									label={t("profile.age")}
+									error={errors.age?.message}
+									{...register("age")}
+								/>
 
-								<div className="flex flex-col text-(--color-text)">
-									<label>
-										{t("profile.age")}{" "}
-										<span className="text-red-500">*</span>
+								<div>
+									<label
+										htmlFor="country"
+										className="block mb-1.5 font-semibold"
+									>
+										{t("profile.country")}
 									</label>
-									<input
-										type="number"
-										{...register("age", {
-											valueAsNumber: true,
-										})}
-										className="w-full px-4 py-2 rounded-xl bg-(--color-bg-main) border
-										border-(--color-primary)/20 focus:ring-2
-										focus:ring-(--color-primary) outline-none transition-all hover:border-white/40"
-									/>
-									{errors.age && (
-										<p className="text-red-500">
-											{errors.age.message}
-										</p>
-									)}
-								</div>
-
-								<div className="flex flex-col text-(--color-text)">
-									<label>
-										{t("profile.country")}{" "}
-										<span className="text-red-500">*</span>
-									</label>
-									<CountryCombobox
-										value={watch("country")}
-										onChange={(val) =>
-											setValue("country", val, {
-												shouldValidate: true,
-												shouldDirty: true,
-												shouldTouch: true,
-											})
+									{/* The key redraws the list after the country names are loaded */}
+									<select
+										key={countryOptions.length}
+										id="country"
+										aria-invalid={Boolean(errors.country)}
+										aria-describedby={
+											errors.country
+												? "country-error"
+												: undefined
 										}
-										options={countryOptions}
-										placeholder={t(
-											"profile.select_country",
+										className={`${getInputClass(Boolean(errors.country))} h-12 cursor-pointer`}
+										ref={countryRef}
+										{...countryField}
+										value={watch("country")}
+									>
+										<option value="">
+											{t("profile.not_selected")}
+										</option>
+										{countryOptions.map(
+											({ code, name }) => (
+												<option key={code} value={code}>
+													{name}
+												</option>
+											),
 										)}
-										error={!!errors.country}
-									/>
+									</select>
 									{errors.country && (
-										<p className="text-red-500 text-sm mt-1">
+										<p
+											id="country-error"
+											className="mt-1.5 text-sm font-medium text-(--color-red)"
+										>
 											{errors.country.message}
 										</p>
 									)}
 								</div>
 
-								<div className="flex flex-col mt-8 text-(--color-text)">
-									<label className="text-sm font-medium mb-2 px-1">
-										{t("profile.preferences_text_label")}{" "}
-										<span className="text-red-500">*</span>
+								<ChoiceGroup
+									name="gender"
+									legend={t("profile.gender")}
+									value={watch("gender")}
+									options={[
+										{
+											value: "F",
+											label: t("profile.female"),
+										},
+										{
+											value: "M",
+											label: t("profile.male"),
+										},
+									]}
+									onChange={(gender) =>
+										setValue("gender", gender, {
+											shouldDirty: true,
+										})
+									}
+								/>
+
+								<ChoiceGroup
+									name="avatar"
+									legend={t("profile.avatar")}
+									value={selectedAvatar}
+									options={avatars.map(({ id, img }) => ({
+										value: id,
+										label: (
+											<span className="-mx-1.5 text-2xl leading-none">
+												{img}
+											</span>
+										),
+									}))}
+									onChange={(avatar) =>
+										setValue("avatar", avatar, {
+											shouldDirty: true,
+											shouldValidate: true,
+										})
+									}
+								/>
+							</div>
+						</div>
+
+						{/* Preferences */}
+						<div className={sectionClass}>
+							<h2 className={headingClass}>
+								{t("profile.preferences_title")}
+							</h2>
+
+							<div className="grid gap-8">
+								<div>
+									<label
+										htmlFor="preferences_text"
+										className="block mb-1.5 font-semibold"
+									>
+										{t("profile.preferences_text_label")}
 									</label>
 									<textarea
-										{...register("preferences_text")}
+										id="preferences_text"
+										rows={5}
 										placeholder={t(
 											"profile.preferences_text_placeholder",
 										)}
-										rows={4}
-										className="w-full px-4 py-3 rounded-xl bg-(--color-bg-main)
-										border border-(--color-primary)/20 text-(--color-text) placeholder-(--color-text) focus:ring-2
-										focus:ring-(--color-primary) outline-none transition-all hover:border-white/40 resize-none"
+										aria-invalid={Boolean(
+											errors.preferences_text,
+										)}
+										aria-describedby={
+											errors.preferences_text
+												? "preferences_text-error"
+												: undefined
+										}
+										className={`${getInputClass(Boolean(errors.preferences_text))} py-3 leading-relaxed`}
+										{...register("preferences_text")}
 									/>
 									{errors.preferences_text && (
-										<p className="text-red-500 text-sm mt-1">
+										<p
+											id="preferences_text-error"
+											className="mt-1.5 text-sm font-medium text-(--color-red)"
+										>
 											{errors.preferences_text.message}
 										</p>
 									)}
 								</div>
 
-								<div className="flex flex-col">
-									<label className="text-sm font-medium text-(--color-text) mb-2 px-1">
-										{t("profile.gender")}
-									</label>
+								<PreferencesSection categories={categories} />
 
-									<div className="relative group">
-										<select
-											{...register("gender")}
-											className="w-full px-4 py-2 rounded-xl
-											bg-(--color-bg-main) border border-(--color-primary)/20 text-(--color-text)
-											focus:ring-2 focus:ring-(--color-primary) outline-none appearance-none cursor-pointer transition-all
-											hover:border-white/40"
+								<div>
+									{submitError && (
+										<p
+											role="alert"
+											className="mb-4 font-medium text-(--color-red)"
 										>
-											<option value="M">
-												{t("profile.male")}
-											</option>
-											<option value="F">
-												{t("profile.female")}
-											</option>
-										</select>
-
-										<div
-											className="absolute inset-y-0 right-4 flex items-center pointer-events-none
-											text-(--color-text)/30 group-hover:text-(--color-primary)/60 transition-colors"
-										>
-											<svg
-												className="w-5 h-5"
-												fill="none"
-												stroke="currentColor"
-												viewBox="0 0 24 24"
-											>
-												<path
-													strokeLinecap="round"
-													strokeLinejoin="round"
-													strokeWidth="2"
-													d="M19 9l-7 7-7-7"
-												/>
-											</svg>
-										</div>
-									</div>
+											{t(submitError)}
+										</p>
+									)}
+									<button
+										type="submit"
+										disabled={isSubmitting}
+										className="w-full sm:w-auto h-13 px-10 rounded-full text-lg font-bold bg-(--color-primary) 
+										text-(--color-bg-main) hover:bg-(--color-primary-hover) transition-colors cursor-pointer 
+										disabled:opacity-60 disabled:cursor-wait"
+									>
+										{isSubmitting
+											? t("plans.saving")
+											: t("profile.save")}
+									</button>
 								</div>
 							</div>
-						</section>
-
-						<PreferencesSection categories={categories} />
-
-						<div className="flex justify-center my-10">
-							<button
-								type="submit"
-								disabled={isSubmitting}
-								className="btn-primary px-16 py-4"
-							>
-								{t("profile.save")}
-							</button>
 						</div>
 					</form>
-				</div>
-			</FormProvider>
-		</>
+				</FormProvider>
+			)}
+		</section>
 	);
 };
 

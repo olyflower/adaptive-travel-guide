@@ -17,7 +17,8 @@ import { clearRecommendationCache } from "../services/RecommendationService";
 
 type UsePlanDetailsReturn = {
 	plan: TripPlan | null;
-	travelInfo: TravelInfo | null;
+	/** undefined - still loading, null - failed to load */
+	travelInfo: TravelInfo | null | undefined;
 	loading: boolean;
 	isDeleting: boolean;
 	isUpdatingDates: boolean;
@@ -52,7 +53,9 @@ export const usePlanDetails = (
 	const navigate = useNavigate();
 
 	const [plan, setPlan] = useState<TripPlan | null>(null);
-	const [travelInfo, setTravelInfo] = useState<TravelInfo | null>(null);
+	const [travelInfo, setTravelInfo] = useState<TravelInfo | null | undefined>(
+		undefined,
+	);
 	const [loading, setLoading] = useState(true);
 	const [isDeleting, setIsDeleting] = useState(false);
 	const [isUpdatingDates, setIsUpdatingDates] = useState(false);
@@ -67,8 +70,8 @@ export const usePlanDetails = (
 		const loadPlanDetails = async () => {
 			if (!id) {
 				setPlan(null);
-				setTravelInfo(null);
-				setError("Plan id is missing");
+				setTravelInfo(undefined);
+				setError("plans.not_found");
 				setLoading(false);
 				return;
 			}
@@ -78,7 +81,7 @@ export const usePlanDetails = (
 				setError(null);
 				setActionError(null);
 				setPlan(null);
-				setTravelInfo(null);
+				setTravelInfo(undefined);
 
 				const data = await getPlanDetails(id);
 
@@ -88,8 +91,8 @@ export const usePlanDetails = (
 				if (!isActive) return;
 				console.error(err);
 				setPlan(null);
-				setTravelInfo(null);
-				setError("Failed to load plan details");
+				setTravelInfo(undefined);
+				setError("plans.load_error");
 			} finally {
 				if (isActive) {
 					setLoading(false);
@@ -108,7 +111,7 @@ export const usePlanDetails = (
 
 	useEffect(() => {
 		if (!cityId) {
-			setTravelInfo(null);
+			setTravelInfo(undefined);
 			return;
 		}
 
@@ -124,7 +127,6 @@ export const usePlanDetails = (
 				if (!isActive) return;
 				console.error(err);
 				setTravelInfo(null);
-				setActionError("Failed to load travel info");
 			}
 		};
 
@@ -146,7 +148,7 @@ export const usePlanDetails = (
 			navigate("/plans");
 		} catch (err) {
 			console.error(err);
-			setActionError("Failed to delete plan");
+			setActionError("errors.general");
 		} finally {
 			setIsDeleting(false);
 		}
@@ -169,10 +171,12 @@ export const usePlanDetails = (
 						: prev,
 				);
 
+				// The old route may still go through the removed place
+				setRoute(null);
 				clearRecommendationCache();
 			} catch (err) {
 				console.error(err);
-				setActionError("Failed to remove location from plan");
+				setActionError("errors.general");
 			}
 		},
 		[],
@@ -194,7 +198,7 @@ export const usePlanDetails = (
 				return true;
 			} catch (err) {
 				console.error(err);
-				setActionError("Failed to update trip dates");
+				setActionError("errors.general");
 				return false;
 			} finally {
 				setIsUpdatingDates(false);
@@ -214,7 +218,7 @@ export const usePlanDetails = (
 			setRoute(routeData);
 		} catch (err) {
 			console.error(err);
-			setActionError("Failed to generate route");
+			setActionError("plans.route_error");
 		} finally {
 			setIsGeneratingRoute(false);
 		}
@@ -232,7 +236,7 @@ export const usePlanDetails = (
 
 		error,
 		actionError,
-		
+
 		handleDeletePlan,
 		handleRemoveLocation,
 		handleUpdateDates,

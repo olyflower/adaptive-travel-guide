@@ -64,3 +64,8 @@ input:autofill {
 	-webkit-text-fill-color: var(--color-text);
 	caret-color: var(--color-text);
 }
+
+/* Raleway has old-style digits by default, use regular ones */
+body {
+	font-variant-numeric: lining-nums;
+}

@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FaBars, FaChevronDown, FaTimes, FaUserCircle } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import Logo from "../assets/logo.svg";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import GoogleLoginButton from "./GoogleLoginButton";
 import ThemeToggle from "./ThemeToggle";
 

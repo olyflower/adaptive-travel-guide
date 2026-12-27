@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { travelStylesPreview, StylePreview } from "../data/travelStylesPreview";
 import TravelStyleModal from "./TravelStyleModal";
 

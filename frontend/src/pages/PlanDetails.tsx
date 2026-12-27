@@ -1,24 +1,37 @@
-import { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getTranslatedName } from "../utils/translate";
-import { usePlanDetails } from "../hooks/usePlanDetails";
-import TripDatesForm from "../components/TripDatesForm";
-import PlanLocationsMap from "../components/PlanLocationsMap";
 import {
 	FaArrowLeft,
 	FaCalendarAlt,
+	FaCar,
 	FaMapMarkerAlt,
-	FaLanguage,
-	FaCloudSun,
-	FaCoins,
+	FaPlus,
+	FaRoute,
 	FaTrash,
 } from "react-icons/fa";
+import LiveDataCard from "../components/LiveDataCard";
+import LocationsMap from "../components/LocationsMap";
+import TripDatesForm from "../components/TripDatesForm";
+import { usePlanDetails } from "../hooks/usePlanDetails";
+import { formatTripDates } from "../utils/dates";
+import { getTranslatedName } from "../utils/translate";
+
+const pageClass =
+	"max-w-[1240px] min-h-[70vh] mx-auto px-5 pt-8 md:pt-12 pb-14 md:pb-22 text-(--color-text)";
+const headingClass =
+	"mb-6 text-[28px] md:text-[36px] leading-tight font-extrabold tracking-tight";
+const primaryButtonClass =
+	"min-h-12 px-6 inline-flex items-center justify-center gap-2.5 rounded-full font-bold bg-(--color-primary) text-(--color-bg-main) hover:bg-(--color-primary-hover) transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait";
+const outlineButtonClass =
+	"min-h-12 px-6 inline-flex items-center justify-center gap-2.5 rounded-full font-bold border border-(--color-primary) text-(--color-primary) hover:bg-(--color-primary)/10 transition-colors cursor-pointer";
 
 const PlanDetails = () => {
 	const { id } = useParams<{ id: string }>();
 	const { t, i18n } = useTranslation();
 	const [isEditingDates, setIsEditingDates] = useState(false);
+	const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+	const [activeId, setActiveId] = useState<number | null>(null);
 
 	const {
 		plan,
@@ -36,315 +49,386 @@ const PlanDetails = () => {
 		handleGenerateRoute,
 	} = usePlanDetails(id);
 
+	// After the route is built, places are listed in the visiting order
+	const recommendations = useMemo(() => {
+		const items = plan?.recommendations ?? [];
+		if (!route) return items;
+
+		const order = route.locations.map((location) => location.id);
+		return [...items].sort(
+			(a, b) =>
+				order.indexOf(a.location.id) - order.indexOf(b.location.id),
+		);
+	}, [plan?.recommendations, route]);
+
+	const mapLocations = useMemo(
+		() => recommendations.map(({ location }) => location),
+		[recommendations],
+	);
+
+	const routeLine = useMemo(
+		() =>
+			route?.route_geometry.coordinates.map(
+				([lon, lat]) => [lat, lon] as [number, number],
+			),
+		[route],
+	);
+
+	const backLink = (
+		<Link
+			to="/plans"
+			className="inline-flex items-center gap-2 min-h-11 font-semibold hover:text-(--color-primary) transition-colors"
+		>
+			<FaArrowLeft size={14} /> {t("plans.back_to_list")}
+		</Link>
+	);
+
 	if (loading) {
 		return (
-			<div className="max-w-3xl mx-auto p-6 pt-32 min-h-screen">
-				<div className="rounded-2xl border border-(--color-primary)/10 bg-(--color-primary)/5 p-6 text-center text-(--color-text)">
-					<p className="text-lg font-medium">{t("plans.loading")}</p>
+			<section className={pageClass}>
+				{backLink}
+				<div
+					role="status"
+					aria-label={t("plans.loading")}
+					className="mt-6 grid gap-6 animate-pulse motion-reduce:animate-none"
+				>
+					<div className="h-14 max-w-130 rounded-2xl bg-(--color-bg-nav-footer)" />
+					<div className="h-50 rounded-3xl bg-(--color-bg-nav-footer)" />
+					<div className="h-90 rounded-3xl bg-(--color-bg-nav-footer)" />
 				</div>
-			</div>
-		);
-	}
-	if (error) {
-		return (
-			<div className="max-w-3xl mx-auto p-6 pt-32 min-h-screen">
-				<div className="rounded-2xl border border-(--color-red)/20 bg-(--color-red)/10 p-6 text-center text-(--color-red)">
-					<p className="text-lg font-medium">{error}</p>
-					<Link
-						to="/plans"
-						className="inline-block mt-4 text-(--color-primary) hover:underline"
-					>
-						{t("plans.back_to_list")}
-					</Link>
-				</div>
-			</div>
+			</section>
 		);
 	}
 
-	if (!plan) {
+	if (error || !plan) {
 		return (
-			<div className="max-w-3xl mx-auto p-6 pt-32 min-h-screen">
-				<div className="rounded-2xl border border-(--color-red)/20 bg-(--color-red)/10 p-6 text-center text-(--color-red)">
-					<p className="text-lg font-medium">
-						{t("plans.not_found")}
-					</p>
-					<Link
-						to="/plans"
-						className="inline-block mt-4 text-(--color-primary) hover:underline"
-					>
-						{t("plans.back_to_list")}
-					</Link>
-				</div>
-			</div>
+			<section className={pageClass}>
+				{backLink}
+				<p
+					role="alert"
+					className="mt-6 p-7 md:p-10 rounded-3xl bg-(--color-bg-nav-footer) text-xl font-semibold"
+				>
+					{t(error ?? "plans.not_found")}
+				</p>
+			</section>
 		);
 	}
-	const formatDateRange = (
-		startDate: string | null,
-		endDate: string | null,
-	) => {
-		if (startDate && endDate) return `${startDate} — ${endDate}`;
-		if (startDate) return `${t("plans.from")} ${startDate}`;
-		if (endDate) return `${t("plans.until")} ${endDate}`;
-		return t("plans.dates_not_set");
-	};
+
 	const cityName = getTranslatedName(plan.city, i18n, "name");
+	const countryName = new Intl.DisplayNames(i18n.language, {
+		type: "region",
+	}).of(plan.city.country_code);
+	const recommendationsUrl = `/recommendations?city=${encodeURIComponent(plan.city.name)}`;
+	const hasDates = Boolean(plan.start_date || plan.end_date);
+
+	const weather = travelInfo?.weather
+		? { ...travelInfo.weather, city: cityName }
+		: travelInfo && null;
+
+	const getCurrencyInfo = () => {
+		if (!travelInfo?.currency) return travelInfo && null;
+
+		const { from, to, rate } = travelInfo.currency;
+		return from === to
+			? { value: to, note: t("plans.same_currency") }
+			: {
+					value: new Intl.NumberFormat(i18n.language, {
+						style: "currency",
+						currency: to,
+						currencyDisplay: "narrowSymbol",
+					}).format(rate),
+					note: t("live_data.per_unit", { currency: from }),
+				};
+	};
+
+	const formatDuration = (minutes: number) => {
+		const hours = Math.floor(minutes / 60);
+		return [
+			hours > 0 && `${hours} ${t("plans.hours_short")}`,
+			`${minutes % 60} ${t("plans.minutes_short")}`,
+		]
+			.filter(Boolean)
+			.join(" ");
+	};
 
 	return (
-		<div className="max-w-7xl mx-auto px-6 py-16 md:py-28 min-h-screen">
-			<div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
-				<Link
-					to="/plans"
-					className="flex items-center gap-2 text-(--color-primary) hover:underline"
-				>
-					<FaArrowLeft /> {t("plans.back_to_list")}
-				</Link>
+		<section className={pageClass}>
+			{backLink}
 
-				<button
-					type="button"
-					onClick={handleDeletePlan}
-					disabled={isDeleting}
-					className="px-5 py-2 rounded-xl border border-(--color-primary) text-(--color-primary) 
-					hover:bg-(--color-red) hover:text-white transition disabled:opacity-50 disabled:cursor-not-allowed"
-				>
-					{isDeleting ? t("plans.deleting") : t("plans.delete_plan")}
-				</button>
+			<div className="mt-4 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+				<div>
+					<h1 className="text-4xl md:text-[52px] leading-[1.1] font-extrabold tracking-tight text-balance">
+						{t("plans.trip_to")}{" "}
+						<span className="text-(--color-primary)">
+							{cityName}
+						</span>
+					</h1>
+					<div className="mt-4 flex flex-wrap gap-x-7 gap-y-2 text-lg lining-nums">
+						<p className="flex items-center gap-2.5">
+							<FaCalendarAlt
+								size={16}
+								className="shrink-0 text-(--color-primary)"
+							/>
+							{formatTripDates(
+								plan.start_date,
+								plan.end_date,
+								i18n.language,
+								t,
+							)}
+						</p>
+						<p className="flex items-center gap-2.5">
+							<FaMapMarkerAlt
+								size={16}
+								className="shrink-0 text-(--color-primary)"
+							/>
+							{countryName}
+						</p>
+					</div>
+				</div>
+
+				{!isEditingDates && (
+					<button
+						type="button"
+						onClick={() => setIsEditingDates(true)}
+						className={`${outlineButtonClass} shrink-0`}
+					>
+						{hasDates
+							? t("plans.edit_dates")
+							: t("plans.add_dates")}
+					</button>
+				)}
 			</div>
-			{actionError && (
-				<div className="mb-6 rounded-2xl border border-(--color-red)/20 bg-(--color-red)/10 p-4 text-(--color-red)">
-					{actionError}
+
+			{isEditingDates && (
+				<div className="mt-6">
+					<TripDatesForm
+						initialStartDate={plan.start_date}
+						initialEndDate={plan.end_date}
+						isSaving={isUpdatingDates}
+						onSave={async (startDate, endDate) => {
+							const success = await handleUpdateDates(
+								startDate,
+								endDate,
+							);
+							if (success) setIsEditingDates(false);
+						}}
+						onCancel={() => setIsEditingDates(false)}
+					/>
 				</div>
 			)}
 
-			<div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-				<div className="lg:col-span-2">
-					<div className="mb-10">
-						<h1 className="text-4xl md:text-6xl font-bold text-(--color-text) mb-4">
-							{t("plans.trip_to")}{" "}
-							<span className="text-(--color-primary)">
-								{cityName}
-							</span>
-						</h1>
-						<div className="flex flex-wrap gap-4 text-(--color-text) opacity-70">
-							<span className="flex items-center gap-2">
-								<FaCalendarAlt className="text-(--color-primary)" />
-								{formatDateRange(
-									plan.start_date,
-									plan.end_date,
-								)}
-							</span>
-							<span className="flex items-center gap-2">
-								<FaMapMarkerAlt className="text-(--color-primary)" />
-								{plan.city.country_code}
-							</span>
-						</div>
-						<div className="mt-4">
-							{isEditingDates ? (
-								<TripDatesForm
-									initialStartDate={plan.start_date}
-									initialEndDate={plan.end_date}
-									isSaving={isUpdatingDates}
-									onSave={async (startDate, endDate) => {
-										const success = await handleUpdateDates(
-											startDate,
-											endDate,
-										);
-										if (success) {
-											setIsEditingDates(false);
-										}
-									}}
-									onCancel={() => setIsEditingDates(false)}
-								/>
-							) : (
-								<button
-									type="button"
-									onClick={() => setIsEditingDates(true)}
-									className="px-4 py-2 rounded-xl border border-(--color-primary) text-(--color-primary) 
-									hover:bg-(--color-primary) hover:text-white transition"
-								>
-									{plan.start_date || plan.end_date
-										? t("plans.edit_dates")
-										: t("plans.add_dates")}
-								</button>
-							)}
-						</div>
-					</div>
+			{actionError && (
+				<p
+					role="alert"
+					className="mt-6 text-lg font-semibold text-(--color-red)"
+				>
+					{t(actionError)}
+				</p>
+			)}
 
-					<section>
-						<h2 className="text-2xl font-bold text-(--color-text) mb-6 border-l-4 border-(--color-primary) pl-4">
-							{t("plans.places")}
-						</h2>
-						{plan.recommendations.length > 0 ? (
-							<div className="space-y-4">
-								{plan.recommendations.map((rec) => (
-									<div
-										key={rec.id}
-										className="bg-(--color-bg-nav-footer) p-6 rounded-3xl border border-(--color-primary)/10 shadow-sm"
-									>
-										<div className="flex items-start justify-between gap-4">
-											<div className="flex-1">
-												<h3 className="text-xl font-bold text-(--color-text) mb-2">
+			<div className="mt-8 md:mt-10">
+				<LiveDataCard weather={weather} currency={getCurrencyInfo()} />
+			</div>
+
+			{/* Places and map */}
+			<div className="mt-14 md:mt-20">
+				<h2 className={headingClass}>{t("plans.places")}</h2>
+
+				{recommendations.length === 0 ? (
+					<div className="p-7 md:p-10 rounded-3xl bg-(--color-bg-nav-footer)">
+						<h3 className="text-2xl font-extrabold tracking-tight">
+							{t("plans.no_locations")}
+						</h3>
+						<p className="mt-3 max-w-140 text-lg leading-relaxed">
+							{t("plans.no_locations_hint")}
+						</p>
+						<Link
+							to={recommendationsUrl}
+							className={`${primaryButtonClass} mt-6`}
+						>
+							{t("plans.find_recommendations")}
+						</Link>
+					</div>
+				) : (
+					<div className="grid lg:grid-cols-[7fr_5fr] items-start gap-5 md:gap-6">
+						<div>
+							<ol className="grid gap-4">
+								{recommendations.map((rec, index) => {
+									const { location } = rec;
+									const address = getTranslatedName(
+										location,
+										i18n,
+										"address",
+									);
+
+									return (
+										<li
+											key={rec.id}
+											onMouseEnter={() =>
+												setActiveId(location.id)
+											}
+											onMouseLeave={() =>
+												setActiveId(null)
+											}
+											className="p-5 md:p-6 flex items-start gap-4 rounded-3xl bg-(--color-bg-nav-footer)"
+										>
+											<span
+												className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center bg-[#6b207e] 
+												text-sm font-bold text-white lining-nums"
+											>
+												{index + 1}
+											</span>
+											<div className="min-w-0 grow pt-0.5">
+												<h3 className="text-xl md:text-2xl leading-tight font-extrabold tracking-tight">
 													{getTranslatedName(
-														rec.location,
+														location,
 														i18n,
 														"name",
 													)}
 												</h3>
-												<p className="text-sm text-(--color-text) opacity-70">
+												{address && (
+													<p className="mt-1.5 lining-nums">
+														{address}
+													</p>
+												)}
+												<p className="mt-3 leading-relaxed lining-nums whitespace-pre-line opacity-85">
 													{getTranslatedName(
-														rec.location,
+														location,
 														i18n,
 														"description",
 													)}
 												</p>
 											</div>
-
 											<button
 												type="button"
 												onClick={() =>
 													handleRemoveLocation(rec.id)
 												}
-												className="p-3 rounded-xl border border-(--color-primary) text-(--color-primary) 
-												hover:bg-(--color-red) hover:text-white transition"
 												aria-label={t(
 													"plans.remove_location",
 												)}
 												title={t(
 													"plans.remove_location",
 												)}
+												className="shrink-0 w-11 h-11 -mt-1 -mr-2 rounded-full flex items-center justify-center 
+												text-(--color-primary) hover:bg-(--color-red)/10 hover:text-(--color-red) 
+												transition-colors cursor-pointer"
 											>
-												<FaTrash />
+												<FaTrash size={16} />
 											</button>
-										</div>
-									</div>
-								))}
-							</div>
-						) : (
-							<div className="p-10 border border-dashed border-(--color-border) rounded-3xl text-center">
-								<h3 className="text-xl font-semibold text-(--color-text) mb-3">
-									{t("plans.no_locations")}
-								</h3>
-								<p className="text-(--color-text) opacity-60 mb-6">
-									{t("plans.no_locations_hint")}
+										</li>
+									);
+								})}
+							</ol>
+							<Link
+								to={recommendationsUrl}
+								className={`${outlineButtonClass} mt-5`}
+							>
+								<FaPlus size={14} />
+								{t("plans.add_places")}
+							</Link>
+						</div>
+
+						<aside className="lg:sticky lg:top-5 grid gap-4">
+							<LocationsMap
+								locations={mapLocations}
+								activeId={activeId}
+								route={routeLine}
+							/>
+							{route ? (
+								<p className="flex items-center justify-center gap-3 min-h-12 text-lg font-bold lining-nums">
+									<FaCar
+										size={20}
+										className="text-(--color-primary)"
+									/>
+									{new Intl.NumberFormat(
+										i18n.language,
+									).format(route.distance_km)}{" "}
+									{t("plans.km")} ·{" "}
+									{formatDuration(route.duration_min)}
 								</p>
-								<Link
-									to={`/recommendations?city=${encodeURIComponent(plan.city.name)}`}
-									className="inline-block px-6 py-3 rounded-xl bg-(--color-primary) text-white hover:opacity-90 transition"
-								>
-									{t("plans.find_recommendations")}
-								</Link>
-							</div>
-						)}
-						<section className="mt-10">
-							<h2 className="text-2xl font-bold text-(--color-text) mb-6 border-l-4 border-(--color-primary) pl-4">
-								{t("plans.map")}
-							</h2>
-							<div className="mb-4">
+							) : (
 								<button
 									type="button"
 									onClick={handleGenerateRoute}
 									disabled={isGeneratingRoute}
-									className="px-4 py-2 rounded-xl bg-(--color-primary) text-white"
+									className={primaryButtonClass}
 								>
+									<FaRoute size={16} />
 									{isGeneratingRoute
 										? t("plans.building_route")
 										: t("plans.build_route")}
 								</button>
-							</div>
-							<PlanLocationsMap
-								recommendations={plan.recommendations}
-								route={route}
-							/>
-						</section>
-					</section>
-				</div>
-
-				<div className="space-y-6">
-					<div className="bg-(--color-primary)/5 border border-(--color-primary)/10 p-6 rounded-3xl">
-						<h3 className="font-bold flex items-center gap-2 mb-4 text-(--color-primary) uppercase tracking-wider text-sm">
-							<FaCloudSun size={18} /> {t("plans.weather_live")}{" "}
-							<span className="text-(--color-primary)">
-								{cityName}
-							</span>
-						</h3>
-						<div className="flex items-center justify-between">
-							<div>
-								<p className="text-3xl font-bold text-(--color-text)">
-									{travelInfo?.weather
-										? `${Math.round(travelInfo.weather.temperature)}°C`
-										: "--"}
-								</p>
-								<p className="text-sm opacity-60 text-(--color-text)">
-									{travelInfo?.weather?.city ||
-										t("plans.loading")}
-								</p>
-							</div>
-							<FaCloudSun
-								size={40}
-								className="text-(--color-primary)"
-							/>
-						</div>
-					</div>
-
-					<div className="bg-(--color-primary)/5 border border-(--color-primary)/10 p-6 rounded-3xl">
-						<h3 className="font-bold flex items-center gap-2 mb-4 text-(--color-primary) uppercase tracking-wider text-sm">
-							<FaCoins size={18} /> {t("plans.currency")}
-						</h3>
-
-						<div className="text-(--color-text)">
-							{travelInfo?.currency ? (
-								travelInfo.currency.from ===
-								travelInfo.currency.to ? (
-									<div>
-										<p className="text-sm pb-2">
-											{t("plans.same_currency")}
-										</p>
-										<p className="text-sm opacity-70">
-											{`1 ${travelInfo.currency.from} = 1 ${travelInfo.currency.to}`}
-										</p>
-									</div>
-								) : (
-									<p className="text-xl font-bold">
-										{`1 ${travelInfo.currency.from} = ${travelInfo.currency.rate} ${travelInfo.currency.to}`}
-									</p>
-								)
-							) : (
-								<p className="text-sm opacity-60">
-									{t("plans.loading")}
-								</p>
 							)}
-						</div>
+						</aside>
 					</div>
-
-					<div className="bg-(--color-primary)/5 border border-(--color-primary)/10 p-6 rounded-3xl">
-						<h3 className="font-bold flex items-center gap-2 mb-6 text-(--color-primary) uppercase tracking-wider text-sm">
-							<FaLanguage size={22} />{" "}
-							{t("plans.essential_phrases")}
-						</h3>
-						<div className="space-y-4">
-							{plan.phrases.length > 0 ? (
-								plan.phrases.map((phrase, idx) => (
-									<div
-										key={idx}
-										className="group border-b border-(--color-primary)/5 pb-3 last:border-0"
-									>
-										<p className="font-bold text-(--color-text) group-hover:text-(--color-primary) transition-colors">
-											{phrase.phrase_origin}
-										</p>
-										<p className="text-sm opacity-60 text-(--color-text) italic">
-											{phrase.phrase_translation}
-										</p>
-									</div>
-								))
-							) : (
-								<p className="text-xs opacity-50 italic">
-									{t("plans.no_phrases")}
-								</p>
-							)}
-						</div>
-					</div>
-				</div>
+				)}
 			</div>
-		</div>
+
+			{/* Phrasebook */}
+			{plan.phrases.length > 0 && (
+				<div className="mt-14 md:mt-20">
+					<h2 className={headingClass}>
+						{t("plans.essential_phrases")}
+					</h2>
+					<dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 border-t border-(--color-primary)/20">
+						{plan.phrases.map((phrase) => (
+							<div
+								key={phrase.phrase_origin}
+								className="py-5 border-b border-(--color-primary)/20"
+							>
+								<dt className="text-xl font-bold">
+									{phrase.phrase_origin}
+								</dt>
+								<dd className="mt-1 text-lg">
+									{phrase.phrase_translation}
+								</dd>
+							</div>
+						))}
+					</dl>
+				</div>
+			)}
+
+			{/* Delete plan */}
+			<div className="mt-14 md:mt-20 flex flex-wrap items-center gap-x-5 gap-y-3">
+				{isConfirmingDelete ? (
+					<>
+						<p className="font-semibold">
+							{t("plans.confirm_delete")}
+						</p>
+						<button
+							type="button"
+							onClick={handleDeletePlan}
+							disabled={isDeleting}
+							className="min-h-12 px-6 rounded-full font-bold bg-[#b3262d] text-white hover:bg-[#8f1c22] 
+							transition-colors cursor-pointer disabled:opacity-60"
+						>
+							{isDeleting
+								? t("plans.deleting")
+								: t("plans.delete_plan")}
+						</button>
+						<button
+							type="button"
+							onClick={() => setIsConfirmingDelete(false)}
+							disabled={isDeleting}
+							className="min-h-12 px-4 font-bold cursor-pointer hover:text-(--color-primary) transition-colors"
+						>
+							{t("plans.cancel")}
+						</button>
+					</>
+				) : (
+					<button
+						type="button"
+						onClick={() => setIsConfirmingDelete(true)}
+						className="min-h-12 inline-flex items-center gap-2.5 font-bold text-(--color-red) 
+						underline-offset-4 hover:underline cursor-pointer"
+					>
+						<FaTrash size={14} />
+						{t("plans.delete_plan")}
+					</button>
+				)}
+			</div>
+		</section>
 	);
 };
 

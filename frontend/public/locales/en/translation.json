@@ -184,8 +184,8 @@
 		"personal_title": "General info",
 		"age": "Age",
 		"nickname": "Nickname",
-		"male": "male",
-		"female": "female",
+		"male": "Male",
+		"female": "Female",
 		"gender": "Gender",
 		"country": "Country",
 		"avatar": "Avatar",
@@ -196,7 +196,8 @@
 		"preferences_text_placeholder": "Enter your interests or preferences here...",
 		"preferences_title": "Preferences info",
 		"not_selected": "Not selected",
-		"save": "Save"
+		"save": "Save",
+		"saved": "Profile saved"
 	},
 	"recommendations": {
 		"title": "Recommended places in",
@@ -220,12 +221,10 @@
 		"error": "Failed to load trip plans.",
 		"add_dates": "Add dates",
 		"edit_dates": "Edit dates",
-		"locations": "locations added",
 		"open_plan": "Open plan",
 		"empty_title": "You don’t have any plans yet",
 		"empty_text": "Choose a city and add interesting locations to create your first trip plan.",
 		"start_planning": "Start planning",
-		"new_plan": "Create new plan",
 		"back_to_list": "Back to list",
 		"trip_to": "Trip to",
 		"dates_not_set": "Dates not set",
@@ -233,10 +232,7 @@
 		"no_locations": "No locations",
 		"no_locations_hint": "You can go back to recommendations and add places for this city.",
 		"find_recommendations": "Find recommendations",
-		"weather_live": "Weather now in",
-		"currency": "Currency",
 		"essential_phrases": "Essential phrases",
-		"no_phrases": "No phrases",
 		"delete_plan": "Delete Plan",
 		"deleting": "Deleting...",
 		"remove_location": "Remove location",
@@ -255,6 +251,16 @@
 		"deleted": "Trip plan deleted",
 		"location_removed": "Location removed",
 		"build_route": "Build route",
-		"building_route": "Building route..."
+		"building_route": "Building route...",
+		"places_count_one": "{{count}} place",
+		"places_count_other": "{{count}} places",
+		"add_places": "Add more places",
+		"not_found": "Trip plan not found.",
+		"load_error": "Failed to load the trip plan.",
+		"route_error": "Could not build the route. Please try again later.",
+		"confirm_delete": "Delete this plan? You will not be able to restore it.",
+		"km": "km",
+		"hours_short": "h",
+		"minutes_short": "min"
 	}
 }
