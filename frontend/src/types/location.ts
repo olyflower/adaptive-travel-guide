@@ -23,4 +23,6 @@ export interface LocationData {
 	lat: number | null;
 	lon: number | null;
 	address?: string | null;
+	address_uk?: string | null;
+	address_en?: string | null;
 }

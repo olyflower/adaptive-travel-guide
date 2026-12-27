@@ -13,14 +13,16 @@
 		"text": "Immerse yourself in a world of culture, nature and unforgettable experiences with personalized tips",
 		"button": "Start your journey",
 		"img_alt": "Travel",
-		"destination": "Where are you planning to travel to?"
+		"destination": "Where are you going?",
+		"search": "Find places"
 	},
 	"features": {
 		"title": "Choose not just a direction — choose an approach to traveling!",
 		"personalization": "Personalized recommendations",
 		"integration": "Integration with external services",
 		"aggregators": "Convenient trip planning",
-		"culture": "Cultural insights"
+		"culture": "Cultural insights",
+		"planning_desc": "Add places to your plan, choose dates and see the route on a map."
 	},
 	"sta": {
 		"title": "Ready to start your journey?",
@@ -45,15 +47,18 @@
 		"password_confirm": "Password confirm",
 		"forgot_password": "Forgot password?",
 		"new_password": "New password",
-		"submit_button": "Submit",
-		"button_register": "Confirm",
+		"submit_button": "Sign In",
+		"button_register": "Sign Up",
 		"placeholder": "Enter password",
 		"placeholder_confirm": "Enter password again",
 		"placeholder_new_confirm": "Enter new password again",
 		"reset_request": "Password change request",
 		"reset_request_button": "Send email to change password",
 		"reset_confirm": "Set a new password",
-		"reset_confirm_button": "Change password"
+		"reset_confirm_button": "Change password",
+		"or": "or",
+		"no_account": "Don't have an account?",
+		"have_account": "Already have an account?"
 	},
 	"errors": {
 		"required": "This field is required.",
@@ -81,7 +86,9 @@
 		"currency": "Currency exchange rate",
 		"fact": "Info",
 		"alt_img": "City",
-		"icon_weather": "Weather Icon"
+		"icon_weather": "Weather Icon",
+		"per_unit": "per 1 {{currency}}",
+		"unavailable": "Data is temporarily unavailable"
 	},
 	"travel_picker": {
 		"title": "Choose your travel style",
@@ -152,6 +159,11 @@
 	"about": {
 		"title": "About Adaptive Travel Guide",
 		"tech_title": "Technologies & Services",
+		"tech_backend": "Backend",
+		"tech_frontend": "Frontend",
+		"tech_search": "Smart search",
+		"tech_maps": "Maps and routes",
+		"tech_data": "Live data",
 		"recommendations_title": "Personalized Recommendations",
 		"intro": "Adaptive Travel Guide is a web application for trip planning and personalized travel recommendations.",
 		"recommendations_text": "The application helps users discover interesting places based on their interests. Personalized recommendations are powered by the Sentence-Transformers model and semantic vector representations (embeddings), allowing the system to identify the most relevant locations based on content rather than only categories or keywords.",

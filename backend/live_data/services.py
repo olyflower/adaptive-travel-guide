@@ -24,7 +24,7 @@ country_to_currency = {
     "DE": "EUR",
     "CZ": "CZK",
     "UA": "UAH",
-    "BG": "BGN",
+    "BG": "EUR",
 }
 
 

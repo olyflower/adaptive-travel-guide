@@ -83,15 +83,7 @@ const fetchAndCacheRecommendations = async (
 			}
 		}
 		console.error("Error fetching recommendations:", error);
-
-		return {
-			city: {
-				id: 0,
-				name_uk: city,
-				name_en: city,
-			},
-			locations: [],
-		};
+		throw new Error("LOAD_FAILED");
 	}
 };
 

@@ -138,7 +138,7 @@ export const countryToCurrency: Record<string, string> = {
 	DE: "EUR",
 	CZ: "CZK",
 	UA: "UAH",
-	BG: "BGN",
+	BG: "EUR",
 };
 
 /**

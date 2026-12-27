@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import DestinationInput from "../components/DestinationInput";
 import { useTranslation } from "react-i18next";
-import HeroImageDesktop from "../assets/hero_main.webp";
+import { useAuth } from "../context/AuthContext";
+import DestinationInput from "./DestinationInput";
+import HeroImage from "../assets/hero_main.webp";
 
 const Hero = () => {
 	const { t } = useTranslation();
@@ -20,33 +20,34 @@ const Hero = () => {
 	};
 
 	return (
-		<div className="relative w-full h-auto min-h-[60vh] md:min-h-screen flex items-center justify-center mb-10 px-4">
+		<section className="relative flex items-start md:items-center min-h-[560px] md:min-h-[640px] overflow-hidden bg-[#3b3044]">
 			<img
-				className="absolute top-0 left-0 w-full h-full object-cover"
-				src={HeroImageDesktop}
+				src={HeroImage}
 				alt={t("hero.img_alt")}
+				className="absolute inset-0 w-full h-full object-cover object-[61%_50%] md:object-[50%_40%]"
 			/>
 
-			<div className="relative z-10 text-center max-w-4xl text-white px-4">
-				<h1
-					className="text-3xl sm:text-5xl md:text-7xl font-bold mb-8 md:mb-12 drop-shadow-2xl"
-					style={{ textShadow: "3px 3px 6px rgba(0, 0, 0, 0.7)" }}
-				>
+			{/* Dark overlay on the left keeps the text readable */}
+			<div
+				aria-hidden="true"
+				className="absolute inset-0 
+				bg-[linear-gradient(90deg,rgba(28,14,38,0.8)_0%,rgba(28,14,38,0.68)_65%,rgba(28,14,38,0.25)_100%)]
+				md:bg-[linear-gradient(90deg,rgba(28,14,38,0.78)_0%,rgba(28,14,38,0.6)_38%,rgba(28,14,38,0)_72%)]"
+			/>
+
+			{/* Extra bottom padding leaves room for the weather card */}
+			<div className="relative w-full max-w-[1240px] mx-auto px-5 pt-14 pb-34 text-white">
+				<h1 className="max-w-[300px] md:max-w-[620px] text-[clamp(2.5rem,5.6vw,4.5rem)] leading-[1.06] font-extrabold tracking-tight text-balance">
 					{t("hero.title")}
 				</h1>
 
-				<p
-					className="text-lg sm:text-xl md:text-2xl mb-12 md:mb-16 drop-shadow-xl leading-relaxed max-w-2xl mx-auto"
-					style={{ textShadow: "2px 2px 4px rgba(0, 0, 0, 0.6)" }}
-				>
+				<p className="mt-5 mb-9 max-w-[290px] md:max-w-[500px] text-[17px] md:text-xl leading-relaxed font-medium">
 					{t("hero.text")}
 				</p>
 
-				<div className="flex justify-center">
-					<DestinationInput onSearch={handleSearch} />
-				</div>
+				<DestinationInput onSearch={handleSearch} />
 			</div>
-		</div>
+		</section>
 	);
 };
 

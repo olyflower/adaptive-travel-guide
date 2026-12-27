@@ -1,63 +1,78 @@
 import { Link } from "react-router-dom";
-import LanguageSwitcher from "./LanguageSwitcher";
 import { useTranslation } from "react-i18next";
+import Logo from "../assets/logo.svg";
+import LanguageSwitcher from "./LanguageSwitcher";
+
+const footerLinks = [
+	{ to: "/", labelKey: "nav.home" },
+	{ to: "/about", labelKey: "nav.about" },
+	{ to: "/contacts", labelKey: "nav.contacts" },
+];
 
 const Footer = () => {
 	const { t } = useTranslation();
+
+	const scrollToTop = () => window.scrollTo(0, 0);
+
 	return (
-		<footer className="bg-(--color-bg-nav-footer) text-(--color-text) py-8 md:py-24 mt-auto shadow-inner">
-			<div className="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-3 gap-8">
-				<div className="hidden md:block">
-					<h2 className="text-lg font-bold text-center text-(--color-text) mb-4">
-						Adaptive Travel Guide
-					</h2>
-					<p className="text-lg text-center">{t("footer.text")}</p>
+		<footer className="mt-auto bg-(--color-bg-nav-footer) text-(--color-text)">
+			<div className="max-w-[1240px] mx-auto px-5 pt-12 md:pt-16 pb-8">
+				<div className="flex flex-col md:flex-row md:justify-between gap-9 md:gap-16">
+					<div className="max-w-[440px]">
+						<Link
+							to="/"
+							onClick={scrollToTop}
+							className="inline-flex items-center gap-2.5 min-h-11"
+						>
+							<img
+								src={Logo}
+								alt=""
+								className="h-9.5 w-auto dark:brightness-400 dark:saturate-150"
+							/>
+							<span className="text-lg font-semibold whitespace-nowrap">
+								Adaptive{" "}
+								<span className="text-(--color-primary)">
+									Travel
+								</span>{" "}
+								Guide
+							</span>
+						</Link>
+						<p className="mt-3 leading-relaxed opacity-80">
+							{t("footer.text")}
+						</p>
+					</div>
+
+					<nav aria-label={t("footer.navigation")}>
+						<ul className="flex flex-wrap md:flex-nowrap gap-x-8">
+							{footerLinks.map(({ to, labelKey }) => (
+								<li key={to}>
+									<Link
+										to={to}
+										onClick={scrollToTop}
+										className="inline-flex items-center min-h-11 font-semibold whitespace-nowrap 
+										hover:text-(--color-primary) transition-colors"
+									>
+										{t(labelKey)}
+									</Link>
+								</li>
+							))}
+						</ul>
+					</nav>
 				</div>
 
-				<div className="md:col-span-1 col-span-1">
-					<h3 className="text-sm md:text-lg font-semibold text-center text-(--color-text) mb-3">
-						{t("footer.navigation")}
-					</h3>
-					<ul className="space-y-4 text-sm md:text-lg text-center">
-						<li>
-							<Link
-								to="/"
-								className="hover:text-(--color-primary-hover)"
-							>
-								{t("nav.home")}
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="/about"
-								className="hover:text-(--color-primary-hover)"
-							>
-								{t("nav.about")}
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="/contacts"
-								className="hover:text-(--color-primary-hover)"
-							>
-								{t("nav.contacts")}
-							</Link>
-						</li>
-					</ul>
+				<div
+					className="mt-10 md:mt-14 pt-6 flex flex-wrap items-center justify-between gap-4 
+					border-t border-(--color-primary)/20 text-sm"
+				>
+					<p className="lining-nums opacity-80">
+						&copy; {new Date().getFullYear()} Adaptive Travel Guide.{" "}
+						{t("footer.rights")}
+					</p>
+					{/* Cancels the switcher's own top margin */}
+					<div className="-mt-4">
+						<LanguageSwitcher />
+					</div>
 				</div>
-
-				<div className="md:col-span-1 col-span-1">
-					<h3 className="text-sm md:text-lg font-semibold mb-6 text-center">
-						{t("footer.lang")}
-					</h3>
-
-					<LanguageSwitcher />
-				</div>
-			</div>
-
-			<div className="text-center text-[10px] md:text-sm mt-12">
-				&copy; {new Date().getFullYear()} Adaptive Travel Guide.
-				{t("footer.rights")}
 			</div>
 		</footer>
 	);

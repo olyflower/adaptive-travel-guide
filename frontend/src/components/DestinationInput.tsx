@@ -26,34 +26,27 @@ const DestinationInput = ({ onSearch }: DestinationInputProps) => {
 	return (
 		<form
 			onSubmit={handleSubmit(onSubmit)}
-			className="relative w-full max-w-md mx-auto"
+			className="flex items-center gap-2 w-full max-w-[580px] p-1.5 rounded-full bg-(--color-bg-main) 
+			shadow-lg focus-within:ring-3 focus-within:ring-(--color-primary)"
 		>
 			<input
 				{...register("city")}
 				type="text"
 				placeholder={t("hero.destination")}
-				className="
-				block w-full
-				py-6 pl-4 md:pl-8 pr-14
-				rounded-full
-				bg-(--color-bg-main)
-				text-(--color-text)
-				text-[12px] md:text-xl
-				border border-(--color-primary)
-				placeholder:text-(--color-text)/50
-				shadow-lg
-				focus:outline-none
-				focus:ring-2
-				focus:ring-(--color-primary)
-				transition-all
-				"
+				aria-label={t("hero.destination")}
+				className="flex-1 min-w-0 h-12 pl-5 pr-2 bg-transparent text-base md:text-lg font-medium 
+				text-(--color-text) placeholder:text-(--color-text)/65 focus:outline-none"
 			/>
 
 			<button
 				type="submit"
-				className="absolute right-2 top-1/2 -translate-y-1/2 btn-primary p-3 flex items-center justify-center"
+				aria-label={t("hero.search")}
+				className="shrink-0 h-12 min-w-12 px-4 sm:px-5 inline-flex items-center justify-center gap-2.5 
+				rounded-full font-bold bg-(--color-primary) text-(--color-bg-main) 
+				hover:bg-(--color-primary-hover) transition-colors cursor-pointer"
 			>
 				<FaSearch size={16} />
+				<span className="hidden sm:inline">{t("hero.search")}</span>
 			</button>
 		</form>
 	);

@@ -1,43 +1,69 @@
 import { useState } from "react";
+import type { IconType } from "react-icons";
+import {
+	FaCheck,
+	FaLandmark,
+	FaMapMarkerAlt,
+	FaPlus,
+	FaRegCompass,
+	FaShoppingBag,
+	FaTicketAlt,
+	FaTree,
+	FaUtensils,
+} from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 import {
 	addLocationToTripPlan,
 	clearRecommendationCache,
 } from "../../services/RecommendationService";
 import { LocationData } from "../../types/location";
 import { getTranslatedName } from "../../utils/translate";
-import { FaMapMarkerAlt, FaTag, FaPlus } from "react-icons/fa";
-import { useTranslation } from "react-i18next";
 
 type RecommendationCardProps = {
 	location: LocationData;
+	number: number;
 	onAddedToPlan: (planId: number) => void;
+	onActiveChange: (isActive: boolean) => void;
 };
+
+// Categories are stored in the database, so icons are matched by keywords
+const categoryIcons: { pattern: RegExp; icon: IconType }[] = [
+	{ pattern: /food|drink|restaurant|cafe/i, icon: FaUtensils },
+	{ pattern: /activit|entertain|event/i, icon: FaTicketAlt },
+	{ pattern: /nature|park|outdoor|beach/i, icon: FaTree },
+	{ pattern: /\barts?\b|museum|cultur|histor|architect/i, icon: FaLandmark },
+	{ pattern: /shop|market/i, icon: FaShoppingBag },
+];
+
+const getCategoryIcon = (categoryName: string = ""): IconType =>
+	categoryIcons.find(({ pattern }) => pattern.test(categoryName))?.icon ??
+	FaRegCompass;
 
 const RecommendationCard = ({
 	location,
+	number,
 	onAddedToPlan,
+	onActiveChange,
 }: RecommendationCardProps) => {
 	const { t, i18n } = useTranslation();
 	const [isLoading, setIsLoading] = useState(false);
+	const [hasError, setHasError] = useState(false);
 
 	const isAdded = location.is_in_trip;
-
-	const translatedDescription = getTranslatedName(
-		location,
-		i18n,
-		"description",
-	);
-	const translatedName = getTranslatedName(location, i18n, "name");
-	const translatedCity = getTranslatedName(location.city, i18n, "name");
-	const translatedCategory = location.category
+	const name = getTranslatedName(location, i18n, "name");
+	const address = getTranslatedName(location, i18n, "address");
+	const description = getTranslatedName(location, i18n, "description");
+	const category = location.category
 		? getTranslatedName(location.category, i18n, "name")
 		: "";
+	const CategoryIcon = getCategoryIcon(location.category?.name_en);
 
 	const handleAddLocation = async () => {
 		if (isLoading || isAdded) return;
 
 		try {
 			setIsLoading(true);
+			setHasError(false);
 			const response = await addLocationToTripPlan(
 				location.city.id,
 				location.id,
@@ -46,81 +72,90 @@ const RecommendationCard = ({
 			onAddedToPlan(response.trip_plan_id);
 		} catch (error) {
 			console.error(error);
+			setHasError(true);
 		} finally {
 			setIsLoading(false);
 		}
 	};
 
 	return (
-		<div
-			className="group relative bg-(--color-bg-nav-footer) border border-(--color-primary)/10 
-		rounded-3xl overflow-hidden hover:border-(--color-primary)/40 transition-all duration-500 
-		hover:-translate-y-2 shadow-xl flex flex-col h-full"
+		<article
+			onMouseEnter={() => onActiveChange(true)}
+			onMouseLeave={() => onActiveChange(false)}
+			onFocus={() => onActiveChange(true)}
+			onBlur={() => onActiveChange(false)}
+			className="p-5 md:p-7 rounded-3xl bg-(--color-bg-nav-footer) text-(--color-text)"
 		>
-			<div
-				className="h-48 bg-linear-to-br from-(--color-primary)/20 via-(--color-primary)/40 to-(--color-primary)/80 relative 
-			flex items-center justify-center overflow-hidden"
-			>
-				<FaTag className="text-white/20" size={80} />
-
-				<div
-					className="absolute top-4 left-4 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full 
-				text-[10px] font-bold text-white border border-white/10 uppercase tracking-widest"
+			<div className="flex items-center justify-between gap-4">
+				{category && (
+					<p className="flex items-center gap-2.5 font-semibold text-(--color-primary)">
+						<CategoryIcon size={18} className="shrink-0" />
+						{category}
+					</p>
+				)}
+				{/* Same number as on the map */}
+				<span
+					aria-hidden="true"
+					className="ml-auto shrink-0 w-9 h-9 rounded-full flex items-center justify-center 
+					bg-[#6b207e] text-sm font-bold text-white lining-nums"
 				>
-					{translatedCategory}
-				</div>
+					{number}
+				</span>
 			</div>
 
-			<div className="p-6 flex flex-col flex-1">
-				<div className="mb-4">
-					<h3
-						className="text-xl font-bold text-(--color-text) group-hover:text-(--color-primary) 
-					transition-colors line-clamp-1"
-					>
-						{translatedName}
-					</h3>
-					<div className="flex items-center gap-2 text-(--color-text)/50 text-sm mt-2">
-						<FaMapMarkerAlt className="text-(--color-primary)" />
-						<span className="truncate">{translatedCity}</span>
-					</div>
-				</div>
+			<h2 className="mt-3 text-2xl md:text-[28px] leading-tight font-extrabold tracking-tight">
+				{name}
+			</h2>
 
-				<p className="text-(--color-text)/60 text-sm line-clamp-3 mb-6 flex-1">
-					{translatedDescription}
+			{address && (
+				<p className="mt-2 flex items-baseline gap-2 lining-nums">
+					<FaMapMarkerAlt
+						size={14}
+						className="shrink-0 translate-y-0.5 text-(--color-primary)"
+					/>
+					{address}
 				</p>
+			)}
 
+			{description && (
+				<p className="mt-4 leading-relaxed lining-nums whitespace-pre-line">
+					{description}
+				</p>
+			)}
+
+			{isAdded ? (
+				<div className="mt-6 min-h-12 flex flex-wrap items-center gap-x-4 gap-y-1">
+					<p className="flex items-center gap-2 font-bold text-green-700 dark:text-green-400">
+						<FaCheck size={16} />
+						{t("recommendations.added")}
+					</p>
+					<p className="text-sm opacity-80">
+						{t("recommendations.remove_hint")}
+					</p>
+				</div>
+			) : (
 				<button
+					type="button"
 					onClick={handleAddLocation}
-					disabled={isLoading || isAdded}
-					title={isAdded ? t("recommendations.remove_hint") : ""}
-					className={`mt-auto group/btn flex items-center justify-center gap-2 w-full py-3 
-						rounded-2xl transition-all duration-300 active:scale-95 border 
-          ${
-				isAdded
-					? "bg-green-500/10 text-green-700 border-green-400 cursor-default"
-					: "bg-(--color-primary)/10 text-(--color-primary) border-(--color-primary)/20 hover:bg-(--color-primary) hover:text-white"
-			} 
-          disabled:opacity-80`}
+					disabled={isLoading}
+					className="mt-6 w-full sm:w-auto min-h-12 px-6 inline-flex items-center justify-center gap-2.5 
+					rounded-full font-bold bg-(--color-primary) text-(--color-bg-main) 
+					hover:bg-(--color-primary-hover) transition-colors cursor-pointer 
+					disabled:opacity-60 disabled:cursor-wait"
 				>
-					<span>
-						{isLoading
-							? t("recommendations.adding")
-							: isAdded
-								? t("recommendations.added")
-								: t("recommendations.add")}
-					</span>
-
-					{isAdded ? (
-						<span className="text-lg">✓</span>
-					) : (
-						<FaPlus
-							size={14}
-							className="group-hover/btn:rotate-90 transition-transform duration-300"
-						/>
-					)}
+					<FaPlus size={14} />
+					{isLoading
+						? t("recommendations.adding")
+						: t("recommendations.add")}
 				</button>
-			</div>
-		</div>
+			)}
+
+			{hasError && (
+				<p role="alert" className="mt-3 font-medium text-(--color-red)">
+					{t("errors.general")}
+				</p>
+			)}
+		</article>
 	);
 };
 

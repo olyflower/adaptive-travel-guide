@@ -98,9 +98,17 @@ const PlanLocationsMap = ({
 								<p className="font-semibold">
 									{getTranslatedName(location, i18n, "name")}
 								</p>
-								{location.address && (
+								{getTranslatedName(
+									location,
+									i18n,
+									"address",
+								) && (
 									<p className="text-sm opacity-80">
-										{location.address}
+										{getTranslatedName(
+											location,
+											i18n,
+											"address",
+										)}
 									</p>
 								)}
 							</div>

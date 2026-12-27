@@ -1,278 +1,276 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { FaBars, FaChevronDown, FaTimes, FaUserCircle } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 import Logo from "../assets/logo.svg";
 import { useAuth } from "../context/AuthContext";
-import { FaUserCircle, FaTimes, FaBars } from "react-icons/fa";
-import GoogleLoginButton from "../components/GoogleLoginButton";
-import { useTranslation } from "react-i18next";
+import GoogleLoginButton from "./GoogleLoginButton";
 import ThemeToggle from "./ThemeToggle";
 
+const navLinks = [
+	{ to: "/", labelKey: "nav.home" },
+	{ to: "/about", labelKey: "nav.about" },
+	{ to: "/contacts", labelKey: "nav.contacts" },
+];
+
 const Navbar = () => {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const navigate = useNavigate();
-	const [isOpen, setIsOpen] = useState(false);
-	const [menuOpen, setMenuOpen] = useState(false);
 	const { user, isAuthenticated, logout } = useAuth();
 
-	const displayName = user?.profile?.nickname?.trim() || user?.email;
+	// Mobile menu (burger) and desktop dropdown (account / login)
+	const [isMobileOpen, setIsMobileOpen] = useState(false);
+	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-	const toggleMenu = () => {
-		setIsOpen(!isOpen);
-		if (menuOpen) setMenuOpen(false);
+	const isLoggedIn = isAuthenticated && Boolean(user);
+	const displayName = user?.profile?.nickname?.trim() || user?.email;
+	const isUkrainian = i18n.resolvedLanguage !== "en";
+
+	const closeMenus = () => {
+		setIsMobileOpen(false);
+		setIsDropdownOpen(false);
 	};
 
+	const toggleLanguage = () => {
+		i18n.changeLanguage(isUkrainian ? "en" : "uk");
+	};
+
+	const handleLogout = async () => {
+		closeMenus();
+		await logout();
+		navigate("/");
+	};
+
+	const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+		`py-3 font-semibold transition-colors hover:text-(--color-primary) ${
+			isActive ? "text-(--color-primary)" : "text-(--color-text)"
+		}`;
+
+	const menuItemClass =
+		"block w-full px-5 py-3 text-left font-medium cursor-pointer transition-colors hover:bg-(--color-primary)/10";
+
+	const languageButton = (
+		<button
+			type="button"
+			onClick={toggleLanguage}
+			aria-label={
+				isUkrainian ? "Switch to English" : "Перемкнути на українську"
+			}
+			className="h-11 min-w-11 px-2 text-sm font-semibold text-(--color-text) hover:text-(--color-primary) 
+			transition-colors cursor-pointer"
+		>
+			{isUkrainian ? t("footer.ukr") : t("footer.eng")}
+		</button>
+	);
+
+	// Links shown to a logged-in user, shared by desktop and mobile menus
+	const accountLinks = (
+		<>
+			<Link to="/profile" className={menuItemClass} onClick={closeMenus}>
+				{t("nav.profile")}
+			</Link>
+			<Link to="/plans" className={menuItemClass} onClick={closeMenus}>
+				{t("plans.my_trips")}
+			</Link>
+			<button
+				type="button"
+				onClick={handleLogout}
+				className={`${menuItemClass} text-(--color-red)`}
+			>
+				{t("auth.logout")}
+			</button>
+		</>
+	);
+
 	return (
-		<nav className="bg-(--color-bg-nav-footer) px-4 py-4 w-full z-50 top-0 h-auto md:h-37.5">
-			<div className="max-w-7xl mx-auto w-full flex items-center justify-between relative flex-wrap h-full">
-				<Link to="/" className="flex items-center gap-3 ">
+		<header className="relative z-50 bg-(--color-bg-main) text-(--color-text) border-b border-(--color-primary)/15">
+			<div className="max-w-[1240px] mx-auto h-18 px-5 flex items-center justify-between gap-4">
+				<Link
+					to="/"
+					onClick={closeMenus}
+					className="flex items-center gap-2.5 min-h-11"
+				>
 					<img
 						src={Logo}
-						alt="Logo"
-						className="h-10 w-auto md:h-12 dark:brightness-400 dark:saturate-150"
+						alt=""
+						className="h-9.5 w-auto dark:brightness-400 dark:saturate-150"
 					/>
-					<span className="text-lg md:text-xl text-(--color-text) tracking-tight">
+					<span className="text-base sm:text-lg font-semibold whitespace-nowrap">
 						Adaptive{" "}
 						<span className="text-(--color-primary)">Travel</span>{" "}
 						Guide
 					</span>
 				</Link>
 
-				<div className="flex items-center gap-4 md:hidden">
+				{/* Desktop navigation */}
+				<nav className="hidden lg:flex items-center gap-8">
+					{navLinks.map(({ to, labelKey }) => (
+						<NavLink
+							key={to}
+							to={to}
+							end={to === "/"}
+							className={navLinkClass}
+						>
+							{t(labelKey)}
+						</NavLink>
+					))}
+				</nav>
+
+				{/* Desktop actions */}
+				<div className="hidden lg:flex items-center gap-2">
+					{languageButton}
 					<ThemeToggle />
-					<button
-						className="text-3xl text-(--color-primary) hover:text-(--color-primary-hover) z-10"
-						onClick={toggleMenu}
-						aria-label={t("nav.menu")}
-					>
-						{isOpen ? <FaTimes size={35} /> : <FaBars size={35} />}
-					</button>
-				</div>
 
-				{/* Mobile Menu Overlay */}
-				<div
-					className={`${
-						isOpen ? "flex" : "hidden"
-					} absolute top-full left-0 w-full bg-(--color-bg-nav-footer)/95 backdrop-blur-sm 
-          flex-col px-6 py-6 shadow-xl z-50 border-t border-(--color-primary)/10
-          md:flex md:flex-row md:static md:w-auto md:items-center md:justify-center md:flex-1 
-					md:bg-transparent md:py-0 md:px-0 md:shadow-none md:border-none md:backdrop-blur-none`}
-				>
-					<ul
-						className="flex flex-col text-lg md:flex-row md:space-x-4 lg:space-x-10 font-medium text-center 
-					text-(--color-text) w-full justify-center [&_a]:hover:text-(--color-primary)"
-					>
-						<li>
-							<Link to="/" onClick={() => setIsOpen(false)}>
-								{t("nav.home")}
-							</Link>
-						</li>
-						<li>
-							<Link to="/about" onClick={() => setIsOpen(false)}>
-								{t("nav.about")}
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="/contacts"
-								onClick={() => setIsOpen(false)}
-							>
-								{t("nav.contacts")}
-							</Link>
-						</li>
-					</ul>
-
-					{/* Mobile Dropdown (User Profile) */}
-					<div className="mt-6 flex flex-col items-center md:hidden">
-						<div className="w-full h-px bg-(--color-primary)/10 mb-6"></div>
-						<div className="relative w-full flex flex-col items-center">
-							{isAuthenticated && user && (
-								<div className="text-center mb-4">
-									<p className="text-sm text-(--color-text) opacity-70">
-										{t("nav.hello")}
-									</p>
-									<p className="font-medium text-(--color-text)">
-										{displayName}
-									</p>
-								</div>
-							)}
-
-							<button
-								onClick={() => setMenuOpen(!menuOpen)}
-								className="text-(--color-primary) hover:text-(--color-primary-hover) 
-								focus:outline-none cursor-pointer transition duration-300"
-							>
-								<FaUserCircle size={44} />
-							</button>
-							{menuOpen && (
-								<div
-									className="mt-4 w-full text-(--color-text) bg-(--color-bg-main) border border-(--color-primary)/10 
-								rounded-2xl shadow-lg overflow-hidden"
-								>
-									{isAuthenticated ? (
-										<>
-											<Link
-												to="/profile"
-												className="block px-6 py-3 text-base border-b border-(--color-primary)/5 hover:bg-(--color-primary)/5"
-												onClick={() => {
-													setMenuOpen(false);
-													setIsOpen(false);
-												}}
-											>
-												{t("nav.profile")}
-											</Link>
-											<Link
-												to="/plans"
-												className="block px-6 py-3 text-base border-b border-(--color-primary)/5 hover:bg-(--color-primary)/5"
-												onClick={() => setIsOpen(false)}
-											>
-												{t("plans.my_trips")}
-											</Link>
-
-											<button
-												onClick={() => {
-													logout();
-													setMenuOpen(false);
-													setIsOpen(false);
-													navigate("/");
-												}}
-												className="block w-full text-left px-6 py-3 text-base text-(--color-red) hover:bg-(--color-red)/5"
-											>
-												{t("auth.logout")}
-											</button>
-										</>
-									) : (
-										<div className="p-4 space-y-3">
-											<Link
-												to="/register"
-												className="block text-center text-(--color-primary) font-medium hover:underline"
-												onClick={() => {
-													setMenuOpen(false);
-													setIsOpen(false);
-												}}
-											>
-												{t("auth.register")}
-											</Link>
-											<Link
-												to="/login"
-												className="block text-center text-(--color-primary) font-medium hover:underline"
-												onClick={() => {
-													setMenuOpen(false);
-													setIsOpen(false);
-												}}
-											>
-												{t("auth.login")}
-											</Link>
-											<div className="pt-2">
-												<GoogleLoginButton />
-											</div>
-										</div>
-									)}
-								</div>
-							)}
-						</div>
-					</div>
-				</div>
-
-				{/* Desktop Dropdown */}
-				<div className="hidden md:flex items-center relative gap-4">
-					<ThemeToggle />
-					{isAuthenticated && user && (
-						<div className="text-right">
-							<p className="text-sm text-(--color-text) opacity-70">
-								{t("nav.hello")}
-							</p>
-							<p className="font-medium text-(--color-text)">
-								{displayName}
-							</p>
-						</div>
-					)}
 					<div className="relative">
 						<button
-							onClick={() => setMenuOpen(!menuOpen)}
-							className="text-(--color-primary) hover:text-(--color-primary-hover) focus:outline-none 
-							cursor-pointer transition-transform duration-300 active:scale-90"
+							type="button"
+							onClick={() => setIsDropdownOpen((prev) => !prev)}
+							aria-expanded={isDropdownOpen}
+							className="flex items-center gap-2 h-11 px-3 font-semibold hover:text-(--color-primary) 
+							transition-colors cursor-pointer"
 						>
-							<FaUserCircle size={52} />
+							{isLoggedIn ? (
+								<>
+									<FaUserCircle
+										size={28}
+										className="text-(--color-primary)"
+									/>
+									<span className="max-w-40 truncate">
+										{displayName}
+									</span>
+								</>
+							) : (
+								t("auth.login")
+							)}
+							<FaChevronDown
+								size={12}
+								className={`transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
+							/>
 						</button>
 
-						{menuOpen && (
+						{isDropdownOpen && (
 							<>
+								{/* Invisible layer: click outside closes the dropdown */}
 								<div
 									className="fixed inset-0 z-10"
-									onClick={() => setMenuOpen(false)}
-								></div>
-
+									onClick={closeMenus}
+								/>
 								<div
-									className="absolute right-0 mt-3 w-64 text-(--color-text) bg-(--color-bg-nav-footer) border border-(--color-primary)/10 
-								rounded-2xl shadow-2xl z-20 overflow-hidden animate-in fade-in zoom-in duration-200"
+									className="absolute right-0 top-full mt-2 w-68 z-20 overflow-hidden rounded-2xl 
+									bg-(--color-bg-main) border border-(--color-primary)/15 shadow-2xl"
 								>
-									{isAuthenticated ? (
+									{isLoggedIn ? (
 										<div className="py-2">
-											<Link
-												to="/profile"
-												className="block px-6 py-3 text-sm hover:text-(--color-primary-hover)"
-												onClick={() =>
-													setMenuOpen(false)
-												}
-											>
-												{t("nav.profile")}
-											</Link>
-											<Link
-												to="/plans"
-												className="block px-6 py-3 text-sm hover:text-(--color-primary-hover)"
-												onClick={() => setIsOpen(false)}
-											>
-												{t("plans.my_trips")}
-											</Link>
-
-											<button
-												onClick={() => {
-													logout();
-													setMenuOpen(false);
-													navigate("/");
-												}}
-												className="block w-full text-left px-6 py-3 text-sm text-(--color-red) hover:bg-(--color-red)/10 
-												transition-colors font-medium"
-											>
-												{t("auth.logout")}
-											</button>
+											{accountLinks}
 										</div>
 									) : (
-										<div className="p-4 space-y-3">
-											<Link
-												to="/register"
-												className="btn-primary block text-center py-2 text-sm"
-												onClick={() =>
-													setMenuOpen(false)
-												}
-											>
-												{t("auth.register")}
-											</Link>
+										<div className="p-5 space-y-3">
+											<GoogleLoginButton
+												onSuccess={closeMenus}
+											/>
 											<Link
 												to="/login"
-												className="block text-center text-(--color-text) text-sm font-medium hover:text-(--color-primary) 
+												onClick={closeMenus}
+												className="block py-2 text-center font-semibold hover:text-(--color-primary) 
 												transition-colors"
-												onClick={() =>
-													setMenuOpen(false)
-												}
 											>
-												{t("auth.login")}
+												{t("auth.email")}
 											</Link>
-
-											<GoogleLoginButton
-												onSuccess={() =>
-													setMenuOpen(false)
-												}
-											/>
 										</div>
 									)}
 								</div>
 							</>
 						)}
 					</div>
+
+					{!isLoggedIn && (
+						<Link
+							to="/register"
+							onClick={closeMenus}
+							className="h-11 px-5 inline-flex items-center rounded-full font-bold bg-(--color-primary) 
+							text-(--color-bg-main) hover:bg-(--color-primary-hover) transition-colors"
+						>
+							{t("auth.register")}
+						</Link>
+					)}
+				</div>
+
+				{/* Mobile actions */}
+				<div className="flex lg:hidden items-center gap-1">
+					<ThemeToggle />
+					<button
+						type="button"
+						onClick={() => setIsMobileOpen((prev) => !prev)}
+						aria-label={t("nav.menu")}
+						aria-expanded={isMobileOpen}
+						className="w-11 h-11 flex items-center justify-center text-(--color-text) cursor-pointer"
+					>
+						{isMobileOpen ? (
+							<FaTimes size={24} />
+						) : (
+							<FaBars size={24} />
+						)}
+					</button>
 				</div>
 			</div>
-		</nav>
+
+			{/* Mobile menu */}
+			{isMobileOpen && (
+				<div
+					className="lg:hidden absolute top-full left-0 w-full px-5 py-5 bg-(--color-bg-main) 
+					border-b border-(--color-primary)/15 shadow-xl"
+				>
+					<nav className="flex flex-col text-lg">
+						{navLinks.map(({ to, labelKey }) => (
+							<NavLink
+								key={to}
+								to={to}
+								end={to === "/"}
+								onClick={closeMenus}
+								className={navLinkClass}
+							>
+								{t(labelKey)}
+							</NavLink>
+						))}
+					</nav>
+
+					<div className="mt-4 pt-4 border-t border-(--color-primary)/15">
+						{isLoggedIn ? (
+							<>
+								<p className="mb-2 font-semibold truncate">
+									{displayName}
+								</p>
+								<div className="-mx-5">{accountLinks}</div>
+							</>
+						) : (
+							<div className="space-y-3">
+								<Link
+									to="/register"
+									onClick={closeMenus}
+									className="flex items-center justify-center h-12 rounded-full font-bold 
+									bg-(--color-primary) text-(--color-bg-main)"
+								>
+									{t("auth.register")}
+								</Link>
+								<Link
+									to="/login"
+									onClick={closeMenus}
+									className="flex items-center justify-center h-12 rounded-full font-semibold 
+									border border-(--color-primary)/30"
+								>
+									{t("auth.login")}
+								</Link>
+								<GoogleLoginButton onSuccess={closeMenus} />
+							</div>
+						)}
+					</div>
+
+					<div className="mt-4 flex justify-center">
+						{languageButton}
+					</div>
+				</div>
+			)}
+		</header>
 	);
 };
 

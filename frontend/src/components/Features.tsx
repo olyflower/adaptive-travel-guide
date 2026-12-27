@@ -1,41 +1,60 @@
 import { useTranslation } from "react-i18next";
-import { FaRegClock, FaPlug, FaBan, FaGlobeEurope } from "react-icons/fa";
+import {
+	FaCloudSun,
+	FaGlobeEurope,
+	FaRegCalendarCheck,
+	FaRegCompass,
+} from "react-icons/fa";
 
 const features = [
-	{ icon: FaRegClock, titleKey: "personalization" },
-	{ icon: FaPlug, titleKey: "integration" },
-	{ icon: FaBan, titleKey: "aggregators" },
-	{ icon: FaGlobeEurope, titleKey: "culture" },
+	{
+		icon: FaRegCompass,
+		titleKey: "features.personalization",
+		textKey: "previews.smart_route_desc",
+	},
+	{
+		icon: FaCloudSun,
+		titleKey: "features.integration",
+		textKey: "previews.live_data_desc",
+	},
+	{
+		icon: FaRegCalendarCheck,
+		titleKey: "features.aggregators",
+		textKey: "features.planning_desc",
+	},
+	{
+		icon: FaGlobeEurope,
+		titleKey: "features.culture",
+		textKey: "previews.phrasebook_desc",
+	},
 ];
 
 const Features = () => {
 	const { t } = useTranslation();
 
 	return (
-		<section className="py-12 px-4 mb-12 md:mb-24 text-(--color-text)">
-			<h2 className="text-lg md:text-3xl font-bold text-center mb-10 ">
-				{t("features.title")}
-			</h2>
-			<div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
-				{features.map(({ icon: Icon, titleKey }, index) => (
-					<div
-						key={index}
-						className="flex flex-col items-center text-center py-3 px-4 rounded-2xl shadow-sm 
-						hover:shadow-md hover:-translate-y-1 transition-all duration-300
-						h-35 sm:h-40 md:h-40 justify-center bg-(--color-bg-nav-footer) group"
-					>
-						<Icon
-							size={28}
-							className="text-(--color-primary) group-hover:text-(--color-primary-hover) transition-colors duration-300"
-						/>
-						<p
-							className="mt-4 text-xs sm:text-sm md:text-base font-medium text-(--color-text) 
-						group-hover:text-(--color-primary-hover) transition-colors duration-300"
-						>
-							{t(`features.${titleKey}`)}
-						</p>
-					</div>
-				))}
+		<section className="bg-(--color-bg-nav-footer) text-(--color-text)">
+			<div className="max-w-[1240px] mx-auto px-5 py-14 md:py-22 grid lg:grid-cols-[5fr_7fr] gap-10 lg:gap-16">
+				<h2 className="text-[28px] md:text-[40px] leading-tight font-extrabold tracking-tight text-balance">
+					{t("features.title")}
+				</h2>
+
+				<ul className="grid sm:grid-cols-2 gap-x-10 gap-y-9 md:gap-y-12">
+					{features.map(({ icon: Icon, titleKey, textKey }) => (
+						<li key={titleKey}>
+							<Icon
+								size={30}
+								className="text-(--color-primary)"
+							/>
+							<h3 className="mt-4 text-xl leading-snug font-bold">
+								{t(titleKey)}
+							</h3>
+							<p className="mt-2 leading-relaxed opacity-80">
+								{t(textKey)}
+							</p>
+						</li>
+					))}
+				</ul>
 			</div>
 		</section>
 	);

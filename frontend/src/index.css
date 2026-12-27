@@ -1,5 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
 	--color-primary: #6b207e;
@@ -56,46 +57,10 @@ body {
          cursor-pointer;
 }
 
-/* slider custom styles */
-.slick-dots {
-	display: flex !important;
-	flex-direction: row !important;
-	justify-content: center;
-	align-items: center;
-	list-style: none;
-	padding: 0;
-	margin: 20px 0 0 0;
-	width: 100%;
-}
-
-.slick-dots li button:before {
-	display: none !important;
-}
-
-.slick-dots li {
-	width: 12px;
-	height: 12px;
-	margin: 0 6px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.slick-dots li button {
-	width: 10px;
-	height: 10px;
-	padding: 0;
-	cursor: pointer;
-	border: none;
-	border-radius: 50%;
-	background-color: var(--color-primary) !important;
-	opacity: 0.25;
-	font-size: 0;
-	color: transparent;
-	transition: all 0.3s ease;
-}
-
-.slick-dots li.slick-active button {
-	opacity: 1;
-	transform: scale(1.3);
+/* Remove the browser's blue background from autofilled fields */
+input:autofill {
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: var(--color-text);
+	caret-color: var(--color-text);
 }

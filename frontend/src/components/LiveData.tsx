@@ -1,121 +1,138 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-	loadWeatherData,
-	WeatherData,
 	getCurrencyByCountry,
 	loadExchangeRate,
+	loadWeatherData,
+	WeatherData,
 } from "../services/LiveDataService";
-import { useTranslation } from "react-i18next";
-import { FaCloudSun, FaEuroSign } from "react-icons/fa";
-import BgImage from "../assets/livedata.jpg";
+import SkyImage from "../assets/livedata.jpg";
 
 const iconBaseUrl = import.meta.env.VITE_OPENWEATHER_ICON_URL;
 
-const LiveData = () => {
-	const { t } = useTranslation();
+type ExchangeRate = {
+	currency: string;
+	rate: number;
+};
 
-	const [weather, setWeather] = useState<WeatherData | null>(null);
-	const [currency, setCurrency] = useState<string | null>(null);
-	const [exchangeRate, setExchangeRate] = useState<number | null>(null);
+/**
+ * undefined - still loading, null - failed to load
+ */
+type Loadable<T> = T | null | undefined;
+
+const Skeleton = () => (
+	<div className="space-y-3 animate-pulse">
+		<div className="h-12 w-40 rounded-xl bg-white/25" />
+		<div className="h-5 w-24 rounded-lg bg-white/25" />
+	</div>
+);
+
+const LiveData = () => {
+	const { t, i18n } = useTranslation();
+
+	const [weather, setWeather] = useState<Loadable<WeatherData>>(undefined);
+	const [exchange, setExchange] = useState<Loadable<ExchangeRate>>(undefined);
 
 	useEffect(() => {
-		const fetchWeatherAndFact = async () => {
+		let isCancelled = false;
+
+		const loadLiveData = async () => {
 			const weatherData = await loadWeatherData();
-			if (weatherData) {
-				setWeather(weatherData);
-				setCurrency(getCurrencyByCountry(weatherData.country));
-			}
+			if (isCancelled) return;
+
+			const isValid = Number.isFinite(weatherData?.temperature);
+			setWeather(isValid ? weatherData : null);
+
+			// Show EUR for Ukraine and when the user's country is unknown
+			const localCurrency = weatherData?.country
+				? getCurrencyByCountry(weatherData.country)
+				: "EUR";
+			const currency = localCurrency === "UAH" ? "EUR" : localCurrency;
+
+			const rate = await loadExchangeRate(currency, "UAH");
+			if (isCancelled) return;
+
+			setExchange(rate === null ? null : { currency, rate });
 		};
-		fetchWeatherAndFact();
+
+		loadLiveData();
+
+		return () => {
+			isCancelled = true;
+		};
 	}, []);
 
-	useEffect(() => {
-		if (!currency) return;
+	const formatRate = (rate: number) =>
+		new Intl.NumberFormat(i18n.language, {
+			minimumFractionDigits: 2,
+			maximumFractionDigits: 2,
+		}).format(rate);
 
-		const fetchRate = async () => {
-			const targetFrom = currency === "UAH" ? "EUR" : currency;
-			const rate = await loadExchangeRate(targetFrom, "UAH");
-
-			if (rate !== null) {
-				setExchangeRate(rate);
-				if (targetFrom !== currency) {
-					setCurrency(targetFrom);
-				}
-			}
-		};
-		fetchRate();
-	}, [currency]);
+	const unavailable = (
+		<p className="text-lg font-medium">{t("live_data.unavailable")}</p>
+	);
 
 	return (
-		<section className="w-full text-(--color-text)">
-			<div className="text-center py-10 px-4">
-				<h2 className="text-lg md:text-3xl font-bold mb-2">
-					{t("live_data.title")}
-				</h2>
-			</div>
-
-			<div className="max-w-6xl mx-auto px-4">
-				<div className="relative w-full h-[calc(40vh-3rem)] overflow-hidden rounded-lg">
+		<section
+			aria-label={t("live_data.title")}
+			className="relative z-10 max-w-[1240px] mx-auto -mt-18 px-5"
+		>
+			<div className="grid md:grid-cols-[1.4fr_1fr] rounded-3xl overflow-hidden text-white lining-nums shadow-[0_18px_40px_-18px_rgba(28,14,38,0.45)]">
+				{/* Weather */}
+				<div className="relative min-h-50 p-7 flex flex-col justify-between gap-5 bg-[#3a2038]">
 					<img
-						src={BgImage}
-						alt={t("live_data.alt_img")}
-						className="w-full h-full object-cover"
+						src={SkyImage}
+						alt=""
+						className="absolute inset-0 w-full h-full object-cover object-[50%_45%]"
 					/>
-				</div>
-			</div>
+					<div
+						aria-hidden="true"
+						className="absolute inset-0 bg-[linear-gradient(90deg,rgba(28,14,38,0.72),rgba(28,14,38,0.3))]"
+					/>
 
-			<div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 py-10 px-4">
-				<div className="p-6 text-center">
-					<div className="flex justify-center mb-3">
-						<FaCloudSun
-							size={28}
-							className="text-(--color-primary) hover:text-(--color-primary-hover)"
-						/>
-					</div>
-					<h3 className="text-lg font-semibold mb-2">
+					<h2 className="relative font-semibold">
 						{t("live_data.weather")}
-					</h3>
-					{weather ? (
-						<>
-							<p className="text-2xl font-bold pb-2">
-								<img
-									src={`${iconBaseUrl}/${weather.icon}@2x.png`}
-									alt="Weather Icon"
-									className="inline w-8 h-8 mr-2 align-middle"
-								/>
-								{weather.temperature}°C
-							</p>
-							<p className="text-sm">{weather.city}</p>
-						</>
-					) : (
-						<div className="flex flex-col items-center gap-2 animate-pulse">
-							<div className="h-8 w-24 bg-(--color-bg-nav-footer) rounded"></div>
-							<div className="h-4 w-16 bg-(--color-bg-nav-footer) rounded"></div>
-						</div>
-					)}
+					</h2>
+
+					<div className="relative">
+						{weather === undefined && <Skeleton />}
+						{weather === null && unavailable}
+						{weather && (
+							<div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+								<div className="flex items-center gap-2">
+									<img
+										src={`${iconBaseUrl}/${weather.icon}@2x.png`}
+										alt=""
+										className="w-18 h-18 -ml-3 -my-2"
+									/>
+									<span className="text-6xl md:text-7xl leading-none font-bold tracking-tight">
+										{Math.round(weather.temperature)}°C
+									</span>
+								</div>
+								<span className="text-xl md:text-2xl font-bold">
+									{weather.city}
+								</span>
+							</div>
+						)}
+					</div>
 				</div>
 
-				<div className="p-6 text-center">
-					<div className="flex justify-center mb-3">
-						<FaEuroSign
-							size={28}
-							className="text-(--color-primary) hover:text-(--color-primary-hover)"
-						/>
-					</div>
-					<h3 className="text-lg font-semibold mb-2">
-						{t("live_data.currency")}
-					</h3>
-					{exchangeRate !== null && currency ? (
-						<>
-							<p className="text-2xl font-bold pb-2">
-								{currency} {exchangeRate.toFixed(2)}
+				{/* Exchange rate */}
+				<div className="min-h-50 p-7 flex flex-col justify-between gap-5 bg-[#6b207e] dark:bg-[#2b1c45]">
+					<h2 className="font-semibold">{t("live_data.currency")}</h2>
+
+					{exchange === undefined && <Skeleton />}
+					{exchange === null && unavailable}
+					{exchange && (
+						<div>
+							<p className="text-5xl leading-none font-bold tracking-tight">
+								{formatRate(exchange.rate)} ₴
 							</p>
-							<p className="text-sm">{currency} → UAH</p>
-						</>
-					) : (
-						<div className="flex flex-col items-center gap-2 animate-pulse">
-							<div className="h-8 w-32 bg-(--color-bg-nav-footer) rounded"></div>
-							<div className="h-4 w-20 bg-(--color-bg-nav-footer) rounded"></div>
+							<p className="mt-2 text-lg font-medium">
+								{t("live_data.per_unit", {
+									currency: exchange.currency,
+								})}
+							</p>
 						</div>
 					)}
 				</div>

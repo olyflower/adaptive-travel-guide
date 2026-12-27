@@ -55,12 +55,9 @@ export const travelStylesPreview: StylePreview[] = [
 		titleKey: "travel_picker.artist",
 		image: artistImg,
 		locations: [
-			{ nameKey: "previews.artist.loc1", type: "Gallery" },
-			{ nameKey: "previews.artist.loc2", type: "Workshop" },
-			{
-				nameKey: "previews.artist.loc3",
-				type: "Street Art",
-			},
+			{ nameKey: "previews.style.loc1", type: "Boutique" },
+			{ nameKey: "previews.style.loc2", type: "Design Hub" },
+			{ nameKey: "previews.style.loc3", type: "Exhibition" },
 		],
 	},
 	{
@@ -68,9 +65,12 @@ export const travelStylesPreview: StylePreview[] = [
 		titleKey: "travel_picker.style",
 		image: styleImg,
 		locations: [
-			{ nameKey: "previews.style.loc1", type: "Boutique" },
-			{ nameKey: "previews.style.loc2", type: "Design Hub" },
-			{ nameKey: "previews.style.loc3", type: "Exhibition" },
+			{ nameKey: "previews.artist.loc1", type: "Gallery" },
+			{ nameKey: "previews.artist.loc2", type: "Workshop" },
+			{
+				nameKey: "previews.artist.loc3",
+				type: "Street Art",
+			},
 		],
 	},
 ];

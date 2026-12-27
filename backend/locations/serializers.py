@@ -35,6 +35,8 @@ class LocationSerializer(serializers.ModelSerializer):
             "city",
             "category",
             "address",
+            "address_uk",
+            "address_en",
             "lat",
             "lon",
             "description",

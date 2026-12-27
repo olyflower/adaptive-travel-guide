@@ -10,4 +10,4 @@ class CityTranslationOptions(TranslationOptions):
 
 @register(Location)
 class LocationTranslationOptions(TranslationOptions):
-    fields = ("name", "description")
+    fields = ("name", "address", "description")
