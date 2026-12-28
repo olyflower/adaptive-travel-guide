@@ -246,3 +246,9 @@ LOGGING = {
         "level": "INFO",
     },
 }
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Adaptive Travel Guide API",
+    "DESCRIPTION": "API for personalized travel recommendations and trip plans",
+    "VERSION": "1.0.0",
+}

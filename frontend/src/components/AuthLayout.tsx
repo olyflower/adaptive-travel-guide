@@ -12,8 +12,9 @@ interface AuthLayoutProps {
  */
 const AuthLayout = ({ title, children }: AuthLayoutProps) => (
 	<section className="grid lg:grid-cols-2 lg:min-h-[calc(100dvh-4.5rem)] text-(--color-text)">
+		<title>{`${title} | Adaptive Travel Guide`}</title>
 		<div className="flex items-center justify-center px-5 py-12 md:py-16">
-			<div className="w-full max-w-[420px]">
+			<div className="w-full max-w-105">
 				<h1 className="mb-8 text-4xl md:text-[44px] leading-tight font-extrabold tracking-tight text-balance">
 					{title}
 				</h1>

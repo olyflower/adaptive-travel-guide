@@ -103,11 +103,11 @@
 		"open_preview": "See more...",
 		"why_register": "What you will get:",
 		"smart_route_title": "Smart route",
-		"smart_route_desc": "Our smart system will select locations based on your personal interests and budget.",
+		"smart_route_desc": "Our smart system will select locations based on your personal interests.",
 		"live_data_title": "Current data",
 		"live_data_desc": "Real-time weather and currency rates for your chosen city directly in your plan.",
 		"phrasebook_title": "Personal phrasebook",
-		"phrasebook_desc": "An automatically generated set of useful phrases in the language of the country you are traveling to.",
+		"phrasebook_desc": "A set of useful phrases for your trip.",
 		"gourmet": {
 			"loc1": "Haute cuisine restaurant",
 			"loc2": "Cozy coffee shop",
@@ -172,7 +172,7 @@
 	},
 	"contacts": {
 		"title": "Contacts",
-		"text": "Hello! My name is Olga. I am the developer of the Adaptive Travel Guide project, created as part of my bachelor's degree thesis. If you have any questions, suggestions, or feedback about the project, feel free to contact me via GitHub or LinkedIn."
+		"text": "Hello! My name is Olha. I am the developer of the Adaptive Travel Guide project, created as part of my bachelor's degree thesis. If you have any questions, suggestions, or feedback about the project, feel free to contact me via GitHub or LinkedIn."
 	},
 	"meta": {
 		"about_title": "About the project | Adaptive Travel Guide",
