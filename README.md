@@ -1,104 +1,120 @@
 # Adaptive Travel Guide
 
-**Adaptive Travel Guide** — інтелектуальний вебзастосунок, 
-що надає персоналізовані туристичні рекомендації 
-на основі профілю користувача. 
-Реалізований на стеку Django + React.
+**English** | [Українська](README.uk.md)
 
-## Стек технологій
+A web application that recommends places to visit based on the user's interests. It compares the traveller's profile with descriptions of places using semantic search, then helps to build a trip plan with a route on the map.
 
-- **Backend**: Python, Django, Django REST Framework, PostgreSQL (Neon), pgvector
-- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS
-- **Локалізація**: react-i18next (UA/EN)
-- **Аутентифікація**: JWT, Google OAuth
-- **DevOps**: Docker, Docker Compose
-- **Документація API**: drf-spectacular (OpenAPI 3.0, Swagger UI)
+**[Open the live website](https://adaptive-travel-guide.vercel.app)**
 
-## Встановлення та запуск
-Проєкт можна запускати за допомогою Docker або локально.
+> The backend runs on a free hosting plan and goes to sleep when idle, so the first request may take up to a minute.
 
-### Запуск через Docker
-*Попередні вимоги: встановлений Docker та Docker Compose*
+![Home page](frontend/src/assets/Screen_home.webp)
 
-- Налаштуйте змінні оточення: створіть файли .env у папках backend/ та frontend/ на основі прикладів .env.example
-- Зберіть та запустіть контейнери:
-```bash
-	docker compose up --build
-```
-- Виконайте міграції та створіть адміністратора:
-```bash
-	docker compose exec backend python manage.py migrate
-	docker compose exec backend python manage.py createsuperuser
-```
+| Recommendations                                                      | Trip plan                                                       |
+| -------------------------------------------------------------------- | --------------------------------------------------------------- |
+| ![Personalized recommendations](frontend/src/assets/Screen_rec.webp) | ![Trip plan with a route](frontend/src/assets/Screen_plan.webp) |
 
-### Локальне встановлення
-Попередні вимоги:
-- Python 3.12+
-- Node.js 20+ та npm
-- PostgreSQL або Neon PostgreSQL
-- Git
+## Features
 
-### Клонування репозиторію
+- Personalized recommendations of places based on interests and travel style
+- Trip plans with dates and selected places
+- Driving route between the places on an interactive map
+- Current weather and exchange rate for the destination
+- Registration and login by email or with Google
+- Ukrainian and English interface, light and dark themes
+
+## Tech stack
+
+- **Backend:** Python 3.12, Django 6, Django REST Framework, PostgreSQL (Neon), pgvector
+- **Recommendations:** Sentence Transformers (`paraphrase-multilingual-MiniLM-L12-v2`)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, React Leaflet
+- **Localization:** react-i18next, django-modeltranslation
+- **Authentication:** JWT in cookies, Google OAuth
+- **External services:** OSRM (routes), OpenWeather, exchange rates API
+- **API documentation:** drf-spectacular (OpenAPI 3.0, Swagger UI)
+- **Deployment:** Docker, Render (backend), Vercel (frontend)
+
+## How recommendations work
+
+1. The description of each place is converted into a 384-dimensional vector and stored in PostgreSQL.
+2. The user's selected interests and free-text wishes are converted into the same kind of vector.
+3. pgvector sorts the places of the chosen city by cosine distance to the user's vector, and the closest ones are shown.
+4. If few places are similar enough, the list is filled up with the next closest ones.
+5. If the user has no vector yet, places from the selected categories go first.
+
+**Note:** generating vectors is turned off in production because of the hosting memory limit (512 MB). They are calculated locally and saved to the database, and production only uses the stored vectors. To run everything, including vector generation, start the project locally.
+
+## Getting started
+
+### Requirements
+
+- PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension, or a [Neon](https://neon.tech) database
+- Docker and Docker Compose, **or** Python 3.12+ and Node.js 20.19+
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/olyflower/adaptive-travel-guide
 cd adaptive-travel-guide
+```
 
+### 2. Prepare the database
+
+Run this once in your database:
+
+```sql
+CREATE EXTENSION IF NOT EXISTS vector;
+```
+
+### 3. Set the environment variables
+
+Create `backend/.env` and `frontend/.env` from the `.env.example` files in the same folders and fill in your values.
+
+Docker Compose does not start a database. If PostgreSQL runs on your computer, `DB_HOST=localhost` will not work from the container: use a Neon database or your computer's address.
+
+### 4a. Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Migrations are applied automatically. Create an administrator in a second terminal:
+
+```bash
+docker compose exec backend python manage.py createsuperuser
+```
+
+### 4b. Run without Docker
+
+Backend:
+
+```bash
 cd backend
 python -m venv .venv
-
-source .venv/bin/activate   # Linux / macOS
-.venv\Scripts\activate      # Windows
-
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
 python manage.py migrate
+python manage.py createsuperuser
 python manage.py runserver 8000
+```
 
+Frontend, in a second terminal from the project root:
 
-cd ../frontend
+```bash
+cd frontend
 npm install
 npm run dev
 ```
-## Основні можливості
 
-- Реєстрація та автентифікація користувачів (JWT, Google OAuth)
-- Персоналізовані рекомендації туристичних локацій
-- Створення та керування планами подорожей
-- Створення автомобільного маршруту подорожі
-- Інтерактивна карта локацій
-- Отримання актуальних даних про погоду та валютний курс
-- Підтримка української та англійської мов
+### Local addresses
 
-## Доступ до сервісів
-Після запуску застосунок доступний за адресами:
+- Website: http://localhost:5173
+- API: http://localhost:8000
+- API documentation: http://localhost:8000/api/docs/
+- Admin panel: http://localhost:8000/admin/ (the path can be changed with `ADMIN_PATH` in `backend/.env`)
 
-- Фронтенд: http://localhost:5173
-- Бекенд: http://localhost:8000
-- Адмін-панель: http://localhost:8000/<ADMIN_PATH>/ 
-(шлях задається через змінну оточення `ADMIN_PATH` у `.env`)
-- Документація API: http://localhost:8000/api/docs/
+A new database has no places. Add cities, categories and places in the admin panel.
 
-## Демо
+## License
 
-Проєкт задеплоєно: 
-- Фронтенд: [adaptive-travel-guide.vercel.app](https://adaptive-travel-guide.vercel.app)
-- Бекенд: [adaptive-travel-guide.onrender.com](https://adaptive-travel-guide.onrender.com)
-
-**Примітка**: через обмеження пам'яті хостингу (512MB RAM) генерація 
-AI-ембедінгів на проді вимкнена — ML-модель (PyTorch + Sentence 
-Transformers) обчислюється локально розробником і записується 
-в спільну базу даних. Прод лише використовує вже готові ембедінги 
-для рекомендацій (легка операція, що не потребує PyTorch).
-
-Повний функціонал, включно з генерацією ембедінгів у реальному часі, 
-доступний при локальному запуску через Docker Compose.
-
-## Технології рекомендацій
-Для побудови персоналізованих рекомендацій використовуються:
-
-- Sentence Transformers
-- Векторні ембедінги
-- pgvector
-- Косинусна схожість
-- Профіль користувача та його вподобання
+[MIT](LICENSE)
