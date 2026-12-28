@@ -6,6 +6,7 @@ import {
 	checkAuthStatusRequest,
 	googleLoginRequest,
 } from "../services/AuthService";
+import { clearRecommendationCache } from "../services/RecommendationService";
 
 /**
  * Provides authentication state and actions to children components
@@ -42,6 +43,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 		} else {
 			await googleLoginRequest(emailOrToken);
 		}
+		// Recommendations saved in the browser may belong to another user
+		clearRecommendationCache();
 		await checkAuthStatus();
 	};
 
@@ -49,6 +52,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 	 * Logs out current user and resets state
 	 */
 	const handleLogout = async () => {
+		clearRecommendationCache();
 		await logoutRequest();
 		setIsAuthenticated(false);
 		setUser(null);

@@ -11,3 +11,6 @@ EXTERNAL_API_TIMEOUT = 5
 
 # Recommendation defaults
 DEFAULT_RECOMMENDATION_CITY = "Paris"
+
+# Shown even when no place is similar enough to the user interests
+MIN_RECOMMENDATIONS = 3

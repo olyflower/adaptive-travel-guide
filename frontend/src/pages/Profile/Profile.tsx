@@ -4,6 +4,7 @@ import FormField from "../../components/FormField";
 import { usePreferences } from "../../hooks/usePreferences";
 import { useProfileForm } from "../../hooks/useProfileForm";
 import ChoiceGroup from "./ChoiceGroup";
+import CountrySelect from "./CountrySelect";
 import PreferencesSection from "./PreferencesSection";
 
 const avatars = [
@@ -41,10 +42,9 @@ const Profile = () => {
 		handleSubmit,
 		setValue,
 		watch,
+		trigger,
 		formState: { errors },
 	} = methods;
-
-	const { ref: countryRef, ...countryField } = register("country");
 
 	return (
 		<section className="max-w-310 min-h-[70vh] mx-auto px-5 py-12 md:py-16 text-(--color-text)">
@@ -90,48 +90,18 @@ const Profile = () => {
 									{...register("age")}
 								/>
 
-								<div>
-									<label
-										htmlFor="country"
-										className="block mb-1.5 font-semibold"
-									>
-										{t("profile.country")}
-									</label>
-									{/* The key redraws the list after the country names are loaded */}
-									<select
-										key={countryOptions.length}
-										id="country"
-										aria-invalid={Boolean(errors.country)}
-										aria-describedby={
-											errors.country
-												? "country-error"
-												: undefined
-										}
-										className={`${getInputClass(Boolean(errors.country))} h-12 cursor-pointer`}
-										ref={countryRef}
-										{...countryField}
-										value={watch("country")}
-									>
-										<option value="">
-											{t("profile.not_selected")}
-										</option>
-										{countryOptions.map(
-											({ code, name }) => (
-												<option key={code} value={code}>
-													{name}
-												</option>
-											),
-										)}
-									</select>
-									{errors.country && (
-										<p
-											id="country-error"
-											className="mt-1.5 text-sm font-medium text-(--color-red)"
-										>
-											{errors.country.message}
-										</p>
-									)}
-								</div>
+								<CountrySelect
+									value={watch("country")}
+									options={countryOptions}
+									error={errors.country?.message}
+									onChange={(country) =>
+										setValue("country", country, {
+											shouldDirty: true,
+											shouldValidate: true,
+										})
+									}
+									onBlur={() => trigger("country")}
+								/>
 
 								<ChoiceGroup
 									name="gender"

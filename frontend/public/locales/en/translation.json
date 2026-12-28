@@ -191,6 +191,7 @@
 		"avatar": "Avatar",
 		"select_nickname": "What's your nickname?",
 		"select_country": "What's your country?",
+		"country_not_found": "Country not found",
 		"select_age": "Enter your age",
 		"preferences_text_label": "Tell us about your preferences",
 		"preferences_text_placeholder": "Enter your interests or preferences here...",

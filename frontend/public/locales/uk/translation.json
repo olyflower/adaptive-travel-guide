@@ -193,6 +193,7 @@
 		"avatar": "Аватар",
 		"select_nickname": "Як вас називати?",
 		"select_country": "В якій країні ви живете?",
+		"country_not_found": "Країну не знайдено",
 		"select_age": "Введіть свій вік",
 		"preferences_text_label": "Розкажіть про ваші вподобання",
 		"preferences_text_placeholder": "Введіть свої інтереси чи вподобання тут...",
